@@ -39,6 +39,8 @@ const waitSelector = async (sid, selector) => {
     }
 };
 const clickText = (sid, text) => evaluate(sid, `(() => { const button = [...document.querySelectorAll('button')].find(b => b.getClientRects().length > 0 && b.textContent.trim() === ${JSON.stringify(text)}); if (!button) throw Error('Missing button: ' + ${JSON.stringify(text)}); button.click(); return true; })()`);
+// The startup preloader keeps #root inert until it leaves, so keyboard focus only works after that.
+const waitForApp = sid => until(() => evaluate(sid, "!document.getElementById('startup-preloader')"), 'Startup preloader did not leave');
 const setValue = (sid, selector, value) => evaluate(sid, `(() => { const element = document.querySelector(${JSON.stringify(selector)}); if (!element) throw Error('Missing field'); const proto = element.tagName === 'SELECT' ? HTMLSelectElement.prototype : element.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype; Object.getOwnPropertyDescriptor(proto,'value').set.call(element,${JSON.stringify(value)}); element.dispatchEvent(new Event(element.tagName === 'SELECT' ? 'change' : 'input',{bubbles:true})); return true; })()`);
 
 try {
@@ -143,7 +145,7 @@ try {
     await evaluate(reader, "document.querySelector('.feature-modal input[type=checkbox]').click();true");
     await clickText(reader, 'Lưu kệ sách'); await waitSelector(reader, '.collection-tile');
     await evaluate(reader, "document.querySelector('.collection-select-button').click();true");
-    await waitSelector(reader, '.collection-add-form'); await setValue(reader, '.collection-add-form select', '1');
+    await waitSelector(reader, '.collection-add-form select:not(:disabled) option[value="1"]'); await setValue(reader, '.collection-add-form select', '1');
     await clickText(reader, 'Thêm vào kệ'); await waitSelector(reader, '.selected-collection-panel .novel-shelf-card');
     await screenshot(reader, 'library');
     const collections = await fixture.db.query('SELECT share_id FROM library_collections WHERE user_id = 2');
@@ -258,6 +260,7 @@ try {
     const mod = await newPage('#/mod-dashboard');
     await waitSelector(mod, '.mod-workspace');
     await until(() => evaluate(mod, "!document.querySelector('.admin-refresh').disabled"), 'Mod data did not finish loading');
+    await waitForApp(mod);
     assert.equal(await evaluate(mod, "document.querySelectorAll('.mod-workspace [role=tab]').length"), 6);
     assert.equal(await evaluate(mod, "document.querySelector('.mod-workspace a[href=\"#/admin-dashboard\"]')"), null, 'Pure moderators must not have admin navigation');
     const modTab = async tab => {
@@ -361,6 +364,7 @@ try {
     const admin = await newPage('#/admin-dashboard');
     await waitSelector(admin, '.admin-workspace');
     await until(() => evaluate(admin, "document.querySelector('.admin-refresh') && !document.querySelector('.admin-refresh').disabled"), 'Admin data did not finish loading');
+    await waitForApp(admin);
     assert.equal(await evaluate(admin, "document.querySelectorAll('.admin-nav-item').length"), 7);
     assert.equal(await evaluate(admin, "getComputedStyle(document.querySelector('.admin-workspace')).display"), 'grid');
     const adminTab = async tab => {
