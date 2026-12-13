@@ -1,5 +1,7 @@
 import React from 'react';
 import { Novel, User, ForumPost, SystemEvent, HomeFeed } from '../types';
+import BunkoCover from '../components/BunkoCover';
+import { coverBackdrop } from '../utils/bunkoCover';
 import { calculateUserLevel } from '../utils/levelHelper';
 import { getReadingProgress } from '../utils/readingProgress';
 import '../styles/hero-motion.css';
@@ -839,17 +841,7 @@ export default function Home({
             <article key={novel.id} className="novel-card-v2">
                 <div className="novel-cover-wrapper-v2">
                     <a className="home-novel-cover-link" href={`#/novel/${novel.id}`} aria-label={`Chi tiết: ${novel.title}`}>
-                        <img
-                            src={novel.cover || '/assets/default_novel_cover.png'}
-                            alt=""
-                            className="novel-cover-img-v2"
-                            loading="lazy"
-                            onError={event => {
-                                if (event.currentTarget.getAttribute('src') !== '/assets/default_novel_cover.png') {
-                                    event.currentTarget.src = '/assets/default_novel_cover.png';
-                                }
-                            }}
-                        />
+                        <BunkoCover novel={novel} alt="" className="novel-cover-img-v2" loading="lazy" />
                         <div className="novel-badges-overlay">
                             <span className="novel-badge-status">
                                 {novel.status === 'completed' ? 'Hoàn thành' : novel.status === 'paused' ? 'Tạm ngưng' : novel.status === 'suspended' ? 'Đã khóa' : 'Đang ra'}
@@ -979,7 +971,7 @@ export default function Home({
                         onFocusCapture={() => setIsHeroFocused(true)}
                         onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setIsHeroFocused(false); }}
                     >
-                        <div key={`scene-${currentHero.id}`} className="featured-bg-cover hero-motion-loop" style={{ backgroundImage: `url(${currentHero.cover})` }} aria-hidden="true" />
+                        <div key={`scene-${currentHero.id}`} className="featured-bg-cover hero-motion-loop" style={coverBackdrop(currentHero)} aria-hidden="true" />
                         <div className="featured-overlay-ambient" aria-hidden="true" />
                         <div className="featured-banner-content" key={currentHero.id}>
                             <div className="featured-info">
@@ -1061,9 +1053,7 @@ export default function Home({
                                 <div className="hero-book-float hero-motion-loop">
                                   <div className="hero-book-wrapper">
                                     <div className="hero-book-cover">
-                                        <img src={currentHero.cover || '/assets/default_novel_cover.png'} alt={currentHero.title} onError={event => {
-                                            if (!event.currentTarget.src.endsWith('/assets/default_novel_cover.png')) event.currentTarget.src = '/assets/default_novel_cover.png';
-                                        }} />
+                                        <BunkoCover novel={currentHero} alt={currentHero.title} />
                                     </div>
                                   </div>
                                 </div>
@@ -1081,7 +1071,7 @@ export default function Home({
                                             aria-pressed={idx === heroIdx}
                                             title={n.title}
                                         >
-                                            <img src={n.cover} alt={n.title} className="hero-thumb-img" />
+                                            <BunkoCover novel={n} alt="" className="hero-thumb-img" />
                                             <div className="hero-thumb-meta">
                                                 <span className="hero-thumb-title">{n.title}</span>
                                             </div>
@@ -1250,11 +1240,7 @@ export default function Home({
                                                 className="reading-history-item-v2"
                                                 onClick={() => startReading(item.novelId, resumeIndex)}
                                             >
-                                                <img
-                                                    src={item.novelCover}
-                                                    alt={item.novelTitle}
-                                                    className="reading-history-cover-v2"
-                                                />
+                                                <BunkoCover novel={n ?? { id: item.novelId, title: item.novelTitle, cover: item.novelCover }} alt="" className="reading-history-cover-v2" />
                                                 <div className="reading-history-info-v2">
                                                     <h4 className="reading-history-title-v2" title={item.novelTitle}>
                                                         {item.novelTitle}
@@ -1417,11 +1403,7 @@ export default function Home({
                                         title={`Đọc ${item.chapter.title}`}
                                     >
                                         <div className="live-chapter-cover-wrap" onClick={(e) => { e.stopPropagation(); openNovelDetail(item.novel.id); }}>
-                                            <img
-                                                src={item.novel.cover}
-                                                alt={item.novel.title}
-                                                className="live-chapter-cover"
-                                            />
+                                            <BunkoCover novel={item.novel} alt={item.novel.title} className="live-chapter-cover" />
                                             <span className="live-chapter-num-pill">C.{item.chapterIndex + 1}</span>
                                         </div>
                                         <div className="live-chapter-info">
@@ -1717,13 +1699,7 @@ export default function Home({
                                     <div className="themed-collection-footer">
                                         <div className="collection-cover-stack">
                                             {collection.novels.slice(0, 3).map((n, i) => (
-                                                <img
-                                                    key={n.id || i}
-                                                    src={n.cover || 'assets/default_novel_cover.png'}
-                                                    alt={n.title}
-                                                    className="collection-cover-thumb"
-                                                    onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }}
-                                                />
+                                                <BunkoCover key={n.id || i} novel={n} alt="" className="collection-cover-thumb" />
                                             ))}
                                             {collection.count === 0 && (
                                                 <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontStyle: 'italic' }}>Đang cập nhật thêm</span>
@@ -1758,12 +1734,7 @@ export default function Home({
                                             className="rising-gem-card"
                                             onClick={() => openNovelDetail(novel.id)}
                                         >
-                                            <img
-                                                src={novel.cover || 'assets/default_novel_cover.png'}
-                                                alt={novel.title}
-                                                className="rising-gem-cover"
-                                                onError={(e) => { (e.target as HTMLImageElement).src = 'assets/default_novel_cover.png'; }}
-                                            />
+                                            <BunkoCover novel={novel} alt="" className="rising-gem-cover" />
                                             <div className="rising-gem-body">
                                                 <div>
                                                     <h4 className="rising-gem-title">{novel.title}</h4>
@@ -2027,12 +1998,7 @@ export default function Home({
                                             <span className={`ranking-badge-v2 ${rankClass}`}>
                                                 {index + 1}
                                             </span>
-                                            <img
-                                                src={novel.cover || 'assets/default_novel_cover.png'}
-                                                alt={novel.title}
-                                                className="ranking-cover-thumb-v2"
-                                                loading="lazy"
-                                            />
+                                            <BunkoCover novel={novel} alt="" className="ranking-cover-thumb-v2" loading="lazy" />
                                             <div className="ranking-info-v2">
                                                 <div className="ranking-title-v2">{novel.title}</div>
                                                 <div className="ranking-score-v2">

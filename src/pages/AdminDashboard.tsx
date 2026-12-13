@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { Icons } from '../components/Icons';
+import BunkoCover from '../components/BunkoCover';
 import {
     DashboardEmptyState as EmptyState,
     DashboardPagination as Pagination,
@@ -119,10 +120,7 @@ const novelStatuses: Record<Novel['status'], string> = {
     published: 'Đã xuất bản',
 };
 
-function fallbackCover(event: React.SyntheticEvent<HTMLImageElement>) {
-    const image = event.currentTarget;
-    if (!image.src.endsWith('/assets/default_novel_cover.png')) image.src = '/assets/default_novel_cover.png';
-}
+
 
 export default function AdminDashboard(props: AdminDashboardProps) {
     const { novels, users, events, genres, currentUser, reports, loading = false, error = '' } = props;
@@ -755,17 +753,7 @@ export default function AdminDashboard(props: AdminDashboardProps) {
                                                 <tr key={novel.id}>
                                                     <td>
                                                         <div className="admin-novel-name">
-                                                            <img
-                                                                src={
-                                                                    novel.cover ||
-                                                                    '/assets/default_novel_cover.png'
-                                                                }
-                                                                alt=""
-                                                                width="38"
-                                                                height="54"
-                                                                loading="lazy"
-                                                                onError={fallbackCover}
-                                                            />
+                                                            <BunkoCover novel={novel} alt="" loading="lazy" />
                                                             <div>
                                                                 <strong>{novel.title}</strong>
                                                                 <small>
@@ -1150,13 +1138,7 @@ export default function AdminDashboard(props: AdminDashboardProps) {
                         </div>
                         {featured ? (
                             <div className="admin-featured-preview">
-                                <img
-                                    src={featured.cover || '/assets/default_novel_cover.png'}
-                                    alt={`Bìa ${featured.title}`}
-                                    width="120"
-                                    height="172"
-                                    onError={fallbackCover}
-                                />
+                                <BunkoCover novel={featured} alt={`Bìa ${featured.title}`} />
                                 <div>
                                     <p className="admin-eyebrow">Tiêu điểm đã chọn</p>
                                     <h2>{featured.title}</h2>

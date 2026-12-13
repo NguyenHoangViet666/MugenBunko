@@ -1,5 +1,6 @@
 import type { Novel } from '../types';
 import { Icons } from './Icons';
+import BunkoCover from './BunkoCover';
 import type { ReadingProgress } from '../utils/readingProgress';
 import { publishedChapterCount } from '../utils/novelSummary';
 
@@ -12,8 +13,7 @@ export function NovelShelfCard({ novel, progress, onOpen, onRead, onRemove }: {
     const count = publishedChapterCount(novel);
     const percentage = count ? Math.min(100, Math.round(read / count * 100)) : 0;
     return <article className="novel-shelf-card">
-        <button className="shelf-cover-button" onClick={onOpen} aria-label={`Xem ${novel.title}`}><img className="shelf-novel-cover" src={novel.cover || '/assets/default_novel_cover.png'} alt="" loading="lazy"
-            onError={e => { e.currentTarget.onerror = null; e.currentTarget.src = '/assets/default_novel_cover.png'; }} /></button>
+        <button className="shelf-cover-button" onClick={onOpen} aria-label={`Xem ${novel.title}`}><BunkoCover novel={novel} className="shelf-novel-cover" alt="" loading="lazy" /></button>
         <div className="shelf-novel-info"><span className="eyebrow">{novel.genre?.split(',')[0] || 'Tiểu thuyết'}</span>
             <button className="shelf-title-button" onClick={onOpen}><h3>{novel.title}</h3></button>
             <p className="shelf-novel-author">{novel.author_name || novel.author || ''}</p>

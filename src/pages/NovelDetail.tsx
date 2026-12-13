@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { User, Novel, Comment, Review, Chapter } from '../types';
 import { Icons } from '../components/Icons';
+import BunkoCover from '../components/BunkoCover';
 import { getReadingProgress } from '../utils/readingProgress';
 
 const getWordCount = (content: string | undefined): number => {
@@ -299,11 +300,7 @@ export default function NovelDetail({
                             gap: '32px'
                         }}>
                             <div className="detail-cover-wrapper" style={{ flexShrink: 0, position: 'relative' }}>
-                                <img 
-                                    src={novel.cover} 
-                                    alt={novel.title} 
-                                    className="detail-cover" 
-                                />
+                                <BunkoCover novel={novel} alt={novel.title} className="detail-cover" />
                             </div>
                             <div className="detail-info" style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
                                 <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginBottom: '10px' }}>
@@ -823,10 +820,7 @@ export default function NovelDetail({
                                                     boxShadow: 'var(--shadow-sm)'
                                                 }}
                                             >
-                                                <img
-                                                    src={rn.cover}
-                                                    alt={rn.title}
-                                                    style={{ width: '64px', height: '90px', objectFit: 'cover', borderRadius: '4px', border: '1px solid var(--border-color)', flexShrink: 0 }}
+                                                <BunkoCover novel={rn} alt="" style={{ width: '64px', height: '90px', objectFit: 'cover', borderRadius: '4px', border: '1px solid var(--border-color)', flexShrink: 0 }}
                                                     loading="lazy"
                                                 />
                                                 <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>

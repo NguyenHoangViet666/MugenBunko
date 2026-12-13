@@ -1,0 +1,224 @@
+/* ================= BÌA BUNKO SINH TỰ ĐỘNG =================
+   Khổ A6 (1 : 1.41) như sách bunko. Mọi cỡ chữ tính theo bề rộng bìa (cqi),
+   nên một thiết kế dùng được từ ảnh thu nhỏ 26px tới bìa hero 300px.
+   Kích thước ngoài do class của chỗ dùng quyết định; mặc định ở đây có độ ưu tiên 0. */
+
+:where(.bunko-cover) {
+    display: block;
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 1 / 1.41;
+    border-radius: var(--radius-book);
+    background: var(--genre-default, #34312e);
+}
+
+.bunko-art {
+    position: absolute;
+    inset: 0;
+    container: bunko / size;
+    display: flex;
+    flex-direction: column;
+    padding: 7% 8% 0 12%;
+    overflow: hidden;
+    background-color: var(--bk-bg);
+    color: var(--cover-ink);
+    filter: brightness(var(--cover-dim, 1));
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-style: normal;
+    line-height: 1.2;
+    letter-spacing: normal;
+    text-align: left;
+    text-transform: none;
+    white-space: normal;
+}
+
+/* Gáy sách: dải tối mảnh bên trái và nếp gấp sáng */
+.bunko-art::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 6%;
+    background: rgba(0, 0, 0, 0.22);
+    box-shadow: 1px 0 0 rgba(255, 255, 255, 0.1);
+    pointer-events: none;
+}
+
+/* Hoa văn chìm, hiện dần về phía obi */
+.bunko-pattern {
+    position: absolute;
+    inset: 0;
+    background-image: var(--bk-pattern);
+    background-size: var(--bk-pattern-size);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 38%, #000 82%);
+    mask-image: linear-gradient(to bottom, transparent 38%, #000 82%);
+    pointer-events: none;
+}
+
+.bunko-head,
+.bunko-title,
+.bunko-author,
+.bunko-obi {
+    position: relative;
+}
+
+.bunko-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 4cqi;
+    font-family: var(--font-sans);
+    font-size: 6cqi;
+    font-weight: 500;
+    line-height: 1.25;
+}
+
+.bunko-label {
+    min-width: 0;
+    padding-top: 1cqi;
+    opacity: 0.85;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.bunko-seal {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 15cqi;
+    height: 15cqi;
+    margin-left: auto;
+    border: 1px solid currentColor;
+    border-radius: 2px;
+    font-family: var(--font-jp);
+    font-size: 9.5cqi;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.bunko-title {
+    margin-top: 9cqi;
+    margin-bottom: auto;
+    font-size: 9cqi;
+    font-weight: 600;
+    line-height: 1.22;
+    display: -webkit-box;
+    -webkit-line-clamp: 5;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+}
+
+.bunko-art[data-len='s'] .bunko-title { font-size: 13cqi; }
+.bunko-art[data-len='m'] .bunko-title { font-size: 11cqi; }
+.bunko-art[data-len='l'] .bunko-title { font-size: 9.6cqi; }
+.bunko-art[data-len='xl'] .bunko-title { font-size: 8.6cqi; }
+
+.bunko-author {
+    margin-top: 4cqi;
+    margin-bottom: 4cqi;
+    font-family: var(--font-sans);
+    font-size: 6cqi;
+    opacity: 0.82;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Obi: dải giấy quấn ngang chân bìa */
+.bunko-obi {
+    flex: 0 0 21%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 3cqi;
+    margin: 0 -8% 0 -12%;
+    padding: 0 7cqi 0 13cqi;
+    background: var(--cover-obi);
+    color: var(--bk-bg);
+    box-shadow: 0 -1px 0 rgba(0, 0, 0, 0.18), 0 -3px 6px -3px rgba(0, 0, 0, 0.35);
+}
+
+.bunko-obi-jp {
+    font-family: var(--font-jp);
+    font-size: 8.5cqi;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.bunko-obi-vi {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    min-width: 0;
+    font-family: var(--font-sans);
+    font-size: 6cqi;
+    line-height: 1.3;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.bunko-obi-status { font-weight: 600; }
+
+/* Bìa vừa (ảnh thu nhỏ trong danh sách): bỏ chi tiết phụ */
+@container bunko (max-width: 120px) {
+    .bunko-label,
+    .bunko-author,
+    .bunko-obi-count { display: none; }
+    .bunko-title { -webkit-line-clamp: 4; }
+}
+
+/* Bìa nhỏ (dưới 72px): chỉ còn màu nhãn, ấn kanji và obi */
+@container bunko (max-width: 72px) {
+    .bunko-title,
+    .bunko-obi-vi { display: none; }
+    .bunko-head { flex: 1; align-items: center; justify-content: center; }
+    .bunko-seal { width: 50cqi; height: 50cqi; margin: 0; font-size: 32cqi; }
+    .bunko-obi { flex-basis: 20%; justify-content: center; padding: 0 0 0 6%; }
+    .bunko-obi-jp { font-size: 15cqi; }
+}
+
+@container bunko (max-width: 36px) {
+    .bunko-seal { border: 0; }
+    .bunko-obi-jp { display: none; }
+}
+
+/* Kích thước ở các chỗ dùng theo thẻ img được khai báo cạnh quy tắc img gốc
+   (index.css, studio.css, admin.css). */
+
+/* Ảnh bộ sưu tập: một hàng bìa đứng như trên kệ */
+.collection-art-shelf {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    height: 100%;
+    padding: 18px 18px 0;
+}
+
+.collection-art-shelf .bunko-cover {
+    width: 70px;
+    flex: none;
+    border-radius: 2px 2px 0 0;
+    box-shadow: var(--shadow-book);
+    transition: transform 0.3s;
+}
+
+.collection-art-shelf .bunko-cover:nth-child(2) { width: 78px; }
+.collection-art:has(.collection-art-shelf) > span { top: 10px; bottom: auto; }
+.collection-select-button:hover .collection-art-shelf .bunko-cover { transform: translateY(-4px); }
+
+@media (prefers-reduced-motion: reduce) {
+    .collection-art-shelf .bunko-cover { transition: none; }
+    .collection-select-button:hover .collection-art-shelf .bunko-cover { transform: none; }
+}
+
+/* Bìa sinh đã ghi trạng thái và số chương trên obi: ẩn các nhãn phủ bị trùng */
+:is(.novel-cover-wrapper-v2, .novel-cover-wrapper):has(.bunko-cover) :is(.novel-badges-overlay, .novel-badge-chapters, .novel-card-badges-container),
+div:has(> .bunko-cover) > .novel-badge-status {
+    display: none;
+}

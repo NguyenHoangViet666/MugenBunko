@@ -3,6 +3,7 @@ import type { RefObject, FormEvent } from 'react';
 import DOMPurify from 'dompurify';
 import type { User, Novel, Chapter } from '../types';
 import { Icons } from '../components/Icons';
+import BunkoCover from '../components/BunkoCover';
 import ChapterVersionHistory from '../components/ChapterVersionHistory';
 import ScheduleModal from '../components/ScheduleModal';
 import StudioDialog from '../components/StudioDialog';
@@ -185,7 +186,7 @@ export default function AuthorStudio(props: Props) {
                     <button className="primary-btn small" disabled={!canWrite || busy} onClick={() => { if (leaveEditor()) setNewNovelModalOpen(true); }}>+ Tạo truyện</button></div>
                     <div className="studio-novels">{myNovels.map(item => <div className={`studio-novel-row${item.id === activeStudioNovelId ? ' selected' : ''}`} key={item.id}>
                         <button className="studio-novel-select" disabled={busy} aria-pressed={item.id === activeStudioNovelId} onClick={() => selectNovel(item.id)}>
-                            <img src={item.cover} alt="" onError={event => { event.currentTarget.onerror = null; event.currentTarget.src = '/assets/default_novel_cover.png'; }} />
+                            <BunkoCover novel={item} alt="" />
                             <span>{item.title}<small>{item.chapters?.length || 0} chương</small></span></button>
                         <button className="studio-icon-btn" title="Sửa thông tin truyện" aria-label={`Sửa thông tin ${item.title}`} disabled={busy} onClick={() => openEditNovelModal(item.id)}><Icons.Edit size={15} /></button>
                         <button className="studio-icon-btn studio-danger" title="Xóa truyện" aria-label={`Xóa ${item.title}`} disabled={busy} onClick={() => {

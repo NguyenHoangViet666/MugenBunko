@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Novel, User } from '../types';
 import { Icons } from './Icons';
+import BunkoCover from './BunkoCover';
+import { hasUploadedCover } from '../utils/bunkoCover';
 import { PageError, PageLoading } from './LoadState';
 import { NovelShelfCard } from './NovelShelfCard';
 import { getReadingProgress } from '../utils/readingProgress';
@@ -90,10 +92,10 @@ export default function CollectionShelves({ currentUser, novels, API_BASE, fetch
         {notice && <p className="inline-notice" role="status">{notice}</p>}
         {loading ? <PageLoading /> : error ? <PageError message={error} onRetry={() => void load()} /> : <>
             <div className="collection-grid">{collections.map(collection => {
-                const cover = collection.cover || allKnown.find(n => collection.novelIds.includes(n.id))?.cover;
+                const shelf = collection.novelIds.map(id => allKnown.find(n => n.id === id)).filter((n): n is Novel => Boolean(n)).slice(0, 3);
                 return <article key={collection.id} className={`collection-tile ${selectedId === collection.id ? 'selected' : ''}`}>
                     <button className="collection-select-button" onClick={() => { setSelectedId(selectedId === collection.id ? null : collection.id); setNovelToAdd(''); }} aria-pressed={selectedId === collection.id}>
-                        <div className="collection-art">{cover ? <img src={cover} alt="" loading="lazy" /> : <Icons.Book size={36} />}<span>{collection.novelIds.length} tác phẩm</span></div>
+                        <div className="collection-art">{hasUploadedCover(collection.cover) ? <img src={collection.cover} alt="" loading="lazy" /> : shelf.length ? <div className="collection-art-shelf">{shelf.map(n => <BunkoCover key={n.id} novel={n} alt="" loading="lazy" />)}</div> : <Icons.Book size={36} />}<span>{collection.novelIds.length} tác phẩm</span></div>
                         <div className="collection-tile-text"><span className="eyebrow">{collection.isPublic ? 'Công khai' : 'Chỉ mình bạn'}</span><h3>{collection.name}</h3><p>{collection.description || 'Một kệ sách chờ những câu chuyện hay.'}</p></div>
                     </button>
                     <div className="collection-tile-actions"><button className="text-action" onClick={() => openEditor(collection)}>Chỉnh sửa</button>

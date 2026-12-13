@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Icons from '../components/Icons';
+import BunkoCover from '../components/BunkoCover';
 import { PageError, PageLoading } from '../components/LoadState';
 import { calculateUserLevel, getTierName, getTierClassName } from '../utils/levelHelper';
 import { User, Novel, ForumPost } from '../types';
@@ -517,7 +518,7 @@ export default function UserProfile({
                                         {filteredNovels.map(novel => (
                                             <div key={novel.id} className="novel-card" onClick={() => openNovelDetail(novel.id)} style={{ cursor: 'pointer' }}>
                                                 <div className="novel-cover-wrapper">
-                                                    <img src={novel.cover} alt={novel.title} className="novel-cover-img" loading="lazy" />
+                                                    <BunkoCover novel={novel} alt={novel.title} className="novel-cover-img" loading="lazy" />
                                                     <div className="novel-card-badges-container">
                                                         <span className="novel-card-badge" style={{ background: 'var(--sakura-fill)' }}>{novel.status === 'completed' ? 'Hoàn' : novel.status === 'paused' ? 'Ngưng' : novel.status === 'suspended' ? 'Khóa' : 'Đang ra'}</span>
                                                         <span className="novel-card-format-badge">{novel.type === 'oneshot' ? 'Oneshot' : 'Series'}</span>
