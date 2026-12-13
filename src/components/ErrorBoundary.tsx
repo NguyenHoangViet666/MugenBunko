@@ -112,7 +112,7 @@ export class ErrorBoundary extends Component<Props, State> {
                                     cursor: 'pointer'
                                 }}
                             >
-                                Về Trang Chủ
+                                Về trang chủ
                             </button>
                             <button
                                 onClick={() => this.setState({ hasError: false, error: null })}

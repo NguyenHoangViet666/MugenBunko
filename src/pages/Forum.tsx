@@ -175,10 +175,10 @@ const Icons = {
 const CATEGORIES = [
     { id: 'all', name: 'Bảng tin tổng hợp', shortName: 'Tất cả', icon: Icons.All, color: '#ec4899' },
     { id: 'general', name: 'Thảo luận chung', shortName: 'Thảo luận', icon: Icons.General, color: '#3b82f6' },
-    { id: 'review', name: 'Review & Đánh giá', shortName: 'Review', icon: Icons.Review, color: '#f59e0b' },
-    { id: 'spoil', name: 'Spoil & Giả thuyết', shortName: 'Spoil', icon: Icons.Spoil, color: '#ef4444' },
+    { id: 'review', name: 'Review & đánh giá', shortName: 'Review', icon: Icons.Review, color: '#f59e0b' },
+    { id: 'spoil', name: 'Spoil & giả thuyết', shortName: 'Spoil', icon: Icons.Spoil, color: '#ef4444' },
     { id: 'qa', name: 'Hỏi đáp & Tìm truyện', shortName: 'Hỏi đáp', icon: Icons.QA, color: '#10b981' },
-    { id: 'misc', name: 'Góc Wibu & Fanart', shortName: 'Góc Wibu', icon: Icons.Misc, color: '#8b5cf6' },
+    { id: 'misc', name: 'Góc Wibu & fanart', shortName: 'Góc Wibu', icon: Icons.Misc, color: '#8b5cf6' },
     { id: 'announcement', name: 'Thông báo BQT', shortName: 'Thông báo', icon: Icons.Announcement, color: '#f43f5e' },
 ];
 
@@ -187,7 +187,7 @@ const TRENDING_TAGS = [
     { tag: '#ReviewTruyen', desc: 'Đánh giá chuyên sâu' },
     { tag: '#SpoilMoi', desc: 'Thảo luận cốt truyện' },
     { tag: '#Romance', desc: 'Ngọt sủng & Thanh xuân' },
-    { tag: '#SciFi', desc: 'Mecha & Viễn tưởng' },
+    { tag: '#SciFi', desc: 'Mecha & viễn tưởng' },
     { tag: '#SliceOfLife', desc: 'Chữa lành & Đời thường' },
     { tag: '#HoiDap', desc: 'Tìm truyện & Tư vấn' },
     { tag: '#GocWibu', desc: 'Bàn học & Sưu tầm LN' },
@@ -1116,7 +1116,7 @@ export default function Forum({
                         <span className="social-live-dot" />
                         <span>MẠNG XÃ HỘI LIGHT NOVEL • MUGENVERSE</span>
                     </div>
-                    <h1 className="forum-hero-title">Quảng Trường Cộng Đồng MugenBunko</h1>
+                    <h1 className="forum-hero-title">Quảng trường cộng đồng MugenBunko</h1>
                     <p className="forum-hero-subtitle">
                         Không gian kết nối độc giả & tác giả — Review chuyên sâu, giải mã Spoiler, khoe tủ sách và thảo luận 24/7.
                     </p>
@@ -1215,7 +1215,7 @@ export default function Forum({
                                 <div className="social-guest-badge">
                                     <Icons.Sparkles /> MUGENBUNKO SOCIAL
                                 </div>
-                                <h4>Tham gia Hội Độc Giả Light Novel!</h4>
+                                <h4>Tham gia hội độc giả light novel!</h4>
                                 <p>Đăng bài thảo luận, thả tim, lưu bài viết hay và kết bạn cùng hàng ngàn Wibu khác.</p>
                                 <div className="social-profile-stats-grid" style={{ marginTop: '12px' }}>
                                     <div className="social-stat-box">
@@ -1237,7 +1237,7 @@ export default function Forum({
                         {/* Channels / Categories Navigation */}
                         <div className="forum-sidebar-card">
                             <h3 className="forum-sidebar-title">
-                                <Icons.All /> Kênh Thảo Luận
+                                <Icons.All /> Kênh thảo luận
                             </h3>
                             <div className="forum-category-nav">
                                 {CATEGORIES.map(cat => {
@@ -1284,7 +1284,7 @@ export default function Forum({
                         <div className="forum-sidebar-card">
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
                                 <h3 className="forum-sidebar-title" style={{ margin: 0, padding: 0, border: 'none' }}>
-                                    <Icons.Hash /> Chủ Đề Thịnh Hành
+                                    <Icons.Hash /> Chủ đề thịnh hành
                                 </h3>
                                 {forumSearch.startsWith('#') && (
                                     <button 
@@ -1329,7 +1329,7 @@ export default function Forum({
                             <div className="social-stories-strip-card">
                                 <div className="social-stories-header">
                                     <span className="social-stories-title">
-                                        <Icons.Sparkles /> Tiêu Điểm Cộng Đồng Hôm Nay
+                                        <Icons.Sparkles /> Tiêu điểm cộng đồng hôm nay
                                     </span>
                                     <span className="social-stories-sub">Lướt xem các thảo luận nổi bật nhất</span>
                                 </div>
@@ -1406,7 +1406,7 @@ export default function Forum({
                                                 setIsQuickCreateExpanded(true);
                                             }}
                                         >
-                                            <Icons.Review /> Viết Review
+                                            <Icons.Review /> Viết review
                                         </button>
                                         <button 
                                             type="button" 
@@ -1417,7 +1417,7 @@ export default function Forum({
                                                 setIsQuickCreateExpanded(true);
                                             }}
                                         >
-                                            <Icons.Spoil /> Bàn Spoil
+                                            <Icons.Spoil /> Bàn spoil
                                         </button>
                                         <button 
                                             type="button" 
@@ -1447,7 +1447,7 @@ export default function Forum({
                                 <form onSubmit={handleQuickCreatePost} className="quick-create-expanded-form">
                                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                                         <h4 style={{ fontSize: '0.95rem', fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                            <Icons.Pen /> Tạo bài đăng trên Bảng Tin
+                                            <Icons.Pen /> Tạo bài đăng trên bảng tin
                                         </h4>
                                         <button 
                                             type="button" 
@@ -1574,7 +1574,7 @@ export default function Forum({
                                             style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
                                             disabled={isSubmittingPost}
                                         >
-                                            <Icons.Send /> {isSubmittingPost ? 'Đang đăng...' : 'Đăng lên Bảng Tin'}
+                                            <Icons.Send /> {isSubmittingPost ? 'Đang đăng...' : 'Đăng lên bảng tin'}
                                         </button>
                                     </div>
                                 </form>
@@ -1586,9 +1586,9 @@ export default function Forum({
                             <div className="social-feed-tabs">
                                 {[
                                     { id: 'newest', label: '✨ Mới nhất' },
-                                    { id: 'hot', label: '🔥 Đang Sôi Nổi' },
-                                    { id: 'pinned', label: '📢 Đáng Chú Ý' },
-                                    { id: 'media', label: '🖼️ Có Hình Ảnh' }
+                                    { id: 'hot', label: '🔥 Đang sôi nổi' },
+                                    { id: 'pinned', label: '📢 Đáng chú ý' },
+                                    { id: 'media', label: '🖼️ Có hình ảnh' }
                                 ].map(tab => (
                                     <button
                                         key={tab.id}
@@ -2002,7 +2002,7 @@ export default function Forum({
                         {/* Top Active Creators Leaderboard */}
                         <div className="forum-sidebar-card">
                             <h3 className="forum-sidebar-title">
-                                <Icons.Trophy /> Bảng Phong Thần Creator
+                                <Icons.Trophy /> Bảng phong thần creator
                             </h3>
                             <div className="social-creators-list">
                                 {topCreators.map((creator, idx) => {
@@ -2046,7 +2046,7 @@ export default function Forum({
                         {/* Hot Threads Widget */}
                         <div className="forum-sidebar-card">
                             <h3 className="forum-sidebar-title">
-                                <Icons.Trending /> Tâm Điểm Thảo Luận
+                                <Icons.Trending /> Tâm điểm thảo luận
                             </h3>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                                 {hotTrendingPosts.map((hp, idx) => {
@@ -2080,7 +2080,7 @@ export default function Forum({
                         {currentUser && (
                             <div className="forum-sidebar-card">
                                 <h3 className="forum-sidebar-title">
-                                    <Icons.Users /> Bạn Bè Trực Tuyến
+                                    <Icons.Users /> Bạn bè trực tuyến
                                 </h3>
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                                     {forumFriends.map(friend => (
@@ -2117,7 +2117,7 @@ export default function Forum({
                         {/* Community Guidelines */}
                         <div className="forum-sidebar-card">
                             <h3 className="forum-sidebar-title">
-                                <Icons.Shield /> Văn Hóa MugenBunko
+                                <Icons.Shield /> Văn hóa MugenBunko
                             </h3>
                             <ul className="forum-guidelines-list">
                                 <li className="forum-guideline-item">
@@ -2153,7 +2153,7 @@ export default function Forum({
 
                     <div className="forum-post-card-v2" style={{ padding: '32px' }}>
                         <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.4rem', fontWeight: 700, margin: '0 0 20px 0', borderBottom: '1px solid var(--border-color)', paddingBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            <Icons.Pen /> Đăng Bài Viết Mới Lên Quảng Trường
+                            <Icons.Pen /> Đăng bài viết mới lên quảng trường
                         </h2>
 
                         <form onSubmit={handleCreatePost} style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
@@ -2181,10 +2181,10 @@ export default function Forum({
                                     style={{ width: '100%', padding: '10px 14px', border: '1px solid var(--border-color)', borderRadius: 'var(--border-radius-sm)', background: 'var(--bg-base)', color: 'var(--text-main)', fontSize: '0.85rem', outline: 'none' }}
                                 >
                                     <option value="general">Thảo luận chung</option>
-                                    <option value="review">Review & Đánh giá tác phẩm</option>
-                                    <option value="spoil">Spoil & Giả thuyết tình tiết</option>
+                                    <option value="review">Review & đánh giá tác phẩm</option>
+                                    <option value="spoil">Spoil & giả thuyết tình tiết</option>
                                     <option value="qa">Hỏi đáp & Tìm truyện</option>
-                                    <option value="misc">Góc Wibu & Fanart</option>
+                                    <option value="misc">Góc Wibu & fanart</option>
                                     <option value="announcement">Thông báo hệ thống</option>
                                 </select>
                             </div>
@@ -2403,7 +2403,7 @@ export default function Forum({
                         {/* Comments Thread Section */}
                         <div className="forum-post-card-v2" style={{ padding: '28px' }}>
                             <h3 style={{ fontSize: '1.15rem', fontWeight: 700, margin: '0 0 20px 0', borderBottom: '1px solid var(--border-color)', paddingBottom: '12px' }}>
-                                Thảo Luận & Phản Hồi ({selectedPost.comments?.length || 0})
+                                Thảo luận & phản hồi ({selectedPost.comments?.length || 0})
                             </h3>
 
                             {/* Comments list */}
@@ -2510,7 +2510,7 @@ export default function Forum({
                                     </form>
                                 ) : (
                                     <div style={{ padding: '16px', background: 'var(--bg-base)', borderRadius: '8px', color: 'var(--text-muted)', fontSize: '0.82rem', textAlign: 'center', border: '1px solid var(--border-color)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
-                                        <Icons.Lock size={14} /> Chỉ Quản trị viên và Điều phối viên mới được phép bình luận trong bài viết này.
+                                        <Icons.Lock size={14} /> Chỉ quản trị viên và điều phối viên mới được phép bình luận trong bài viết này.
                                     </div>
                                 )
                             ) : (

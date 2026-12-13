@@ -3,9 +3,9 @@
     --opening-paper: var(--bg-base, #faf8f5);
     --opening-page: var(--bg-card, #fff);
     --opening-ink: var(--text-main, #2a2e30);
-    --opening-muted: var(--text-muted, #737b82);
+    --opening-muted: var(--text-muted, #5f676e);
     --opening-line: var(--border-color, #eae5dc);
-    --opening-accent: var(--sakura-pink, #e05275);
+    --opening-accent: var(--sakura-pink, #c2365a);
     position: fixed;
     inset: 0;
     z-index: 10000;
@@ -15,7 +15,7 @@
     isolation: isolate;
     overflow: hidden;
     color: var(--opening-ink);
-    font-family: 'Inter', sans-serif;
+    font-family: 'Be Vietnam Pro', 'Inter', system-ui, sans-serif;
     touch-action: none;
     overscroll-behavior: contain;
 }
@@ -42,7 +42,7 @@
 .startup-preloader__header, .startup-preloader__footer { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
 .startup-preloader__header { padding-bottom: 22px; border-bottom: 1px solid var(--opening-line); }
 .startup-preloader__wordmark { display: grid; gap: 5px; font-family: 'Noto Serif JP', Georgia, serif; font-size: 25px; line-height: 1.2; letter-spacing: .16em; }
-.startup-preloader__wordmark > span { font-family: 'Inter', sans-serif; font-size: 8px; letter-spacing: .45em; }
+.startup-preloader__wordmark > span { font-family: 'Be Vietnam Pro', 'Inter', system-ui, sans-serif; font-size: 8px; letter-spacing: .45em; }
 .startup-preloader__edition { color: var(--opening-muted); font-size: 9px; letter-spacing: .15em; }
 .startup-preloader__scene { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 30px 0; text-align: center; }
 .startup-preloader__watermark { position: absolute; left: 9%; top: 50%; transform: translateY(-50%); writing-mode: vertical-rl; white-space: nowrap; font-family: 'Noto Serif JP', Georgia, serif; font-size: clamp(100px, 15vw, 210px); line-height: 1.2; color: color-mix(in srgb, var(--opening-ink) 4%, transparent); user-select: none; pointer-events: none; }
@@ -68,7 +68,7 @@
 .startup-preloader__petal--three { left: 69px; bottom: 4px; width: 6px; height: 10px; animation-delay: -2s; }
 
 .startup-preloader__eyebrow { font-size: 9px; letter-spacing: .28em; color: var(--opening-muted); }
-.startup-preloader .startup-preloader__title { margin: 16px 0 24px; font-family: 'Noto Serif JP', Georgia, serif; font-size: clamp(32px, 3.5vw, 49px); font-weight: 400; line-height: 1.4; letter-spacing: -.035em; }
+.startup-preloader .startup-preloader__title { margin: 16px 0 24px; font-family: 'Literata', 'Noto Serif JP', Georgia, serif; font-size: clamp(32px, 3.5vw, 49px); font-weight: 400; line-height: 1.4; letter-spacing: -.035em; }
 .startup-preloader__title em { color: var(--opening-accent); font-weight: 400; }
 .startup-preloader__status { display: grid; justify-items: center; gap: 14px; color: var(--opening-muted); font-size: 11px; letter-spacing: .025em; }
 .startup-preloader__track { display: block; width: 156px; height: 2px; background: var(--opening-line); overflow: hidden; }

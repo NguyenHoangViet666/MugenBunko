@@ -66,11 +66,11 @@ export default function MobileGateOverlay({ onBypass }: MobileGateOverlayProps) 
 
                     {/* Headline & Description */}
                     <h1 className="mobile-gate-title">
-                        Trải Nghiệm Tuyệt Vời Nhất Trên <span className="text-highlight">Máy Tính</span>
+                        Trải nghiệm tốt nhất trên <span className="text-highlight">máy tính</span>
                     </h1>
                     
                     <p className="mobile-gate-desc">
-                        Nền tảng MugenBunko hiện được xây dựng tối ưu hóa chuyên sâu cho <strong>Máy Tính (PC & Laptop)</strong> với Bàn làm việc tác giả, phòng điều hành và giao diện đọc cao cấp.
+                        Nền tảng MugenBunko hiện được xây dựng tối ưu hóa chuyên sâu cho <strong>máy tính (PC & Laptop)</strong> với Bàn làm việc tác giả, phòng điều hành và giao diện đọc cao cấp.
                     </p>
 
                     {/* 3-Bento Features Grid */}
@@ -78,7 +78,7 @@ export default function MobileGateOverlay({ onBypass }: MobileGateOverlayProps) 
                         <div className="mobile-gate-bento-item">
                             <span className="bento-icon"><Icons.Download size={22} /></span>
                             <div className="bento-text">
-                                <strong>Đọc Offline</strong>
+                                <strong>Đọc offline</strong>
                                 <small>Tải truyện không cần 4G</small>
                             </div>
                         </div>
@@ -86,7 +86,7 @@ export default function MobileGateOverlay({ onBypass }: MobileGateOverlayProps) 
                         <div className="mobile-gate-bento-item">
                             <span className="bento-icon"><Icons.Book size={22} /></span>
                             <div className="bento-text">
-                                <strong>Lật Trang e-Reader</strong>
+                                <strong>Lật trang e-reader</strong>
                                 <small>Cử chỉ vuốt & Dark OLED</small>
                             </div>
                         </div>
@@ -94,7 +94,7 @@ export default function MobileGateOverlay({ onBypass }: MobileGateOverlayProps) 
                         <div className="mobile-gate-bento-item">
                             <span className="bento-icon"><Icons.Bell size={22} /></span>
                             <div className="bento-text">
-                                <strong>Thông Báo Đẩy</strong>
+                                <strong>Thông báo đẩy</strong>
                                 <small>Báo chương mới tức thì</small>
                             </div>
                         </div>

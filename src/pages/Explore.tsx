@@ -96,7 +96,7 @@ export default function Explore({
         <div className="page-view active">
             <div className="studio-header">
                 <div>
-                    <h2>{searchQuery && searchQuery.trim() ? `Kết quả tìm kiếm: "${searchQuery}"` : (exploreGenre === 'Tất cả' ? 'Khám Phá Tác Phẩm' : `Thể loại: ${exploreGenre}`)}</h2>
+                    <h2>{searchQuery && searchQuery.trim() ? `Kết quả tìm kiếm: "${searchQuery}"` : (exploreGenre === 'Tất cả' ? 'Khám phá tác phẩm' : `Thể loại: ${exploreGenre}`)}</h2>
                     <p className="subtitle">
                         {searchQuery && searchQuery.trim() ? (
                             <span>
@@ -109,7 +109,7 @@ export default function Explore({
                     </p>
                 </div>
                 <button className="outline-btn small" onClick={() => { setSearchQuery(""); setCurrentView('home'); }} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                    <Icons.ArrowLeft size={14} /> Về Trang Chủ
+                    <Icons.ArrowLeft size={14} /> Về trang chủ
                 </button>
             </div>
 
@@ -412,7 +412,7 @@ export default function Explore({
                                                             title={isSaved ? 'Xóa khỏi tủ sách' : 'Lưu vào tủ sách'}
                                                         >
                                                             <Icons.Bookmark filled={Boolean(isSaved)} />
-                                                            <span>{isSaved ? 'Đã Lưu' : 'Lưu Tủ'}</span>
+                                                            <span>{isSaved ? 'Đã lưu' : 'Lưu tủ'}</span>
                                                         </button>
                                                     )}
                                                 </div>
@@ -478,7 +478,7 @@ export default function Explore({
                                                                     style={{ padding: '3px 10px', fontSize: '0.74rem' }}
                                                                 >
                                                                     <Icons.Bookmark filled={Boolean(isSaved)} />
-                                                                    <span>{isSaved ? 'Đã Lưu' : 'Lưu Tủ'}</span>
+                                                                    <span>{isSaved ? 'Đã lưu' : 'Lưu tủ'}</span>
                                                                 </button>
                                                             )}
                                                         </div>

@@ -94,7 +94,7 @@
     bottom: 10px;
     width: 3px;
     border-radius: 0 3px 3px 0;
-    background: var(--sakura-pink);
+    background: var(--sakura-fill);
 }
 .admin-nav-item.is-active > span:first-child {
     color: var(--sakura-pink);

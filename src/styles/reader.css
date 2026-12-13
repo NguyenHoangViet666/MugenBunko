@@ -114,7 +114,7 @@
 }
 
 .reader-page .reader-scroll-progress-line-fill {
-    background: var(--sakura-pink);
+    background: var(--sakura-fill);
     box-shadow: none;
 }
 

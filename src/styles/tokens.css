@@ -1,0 +1,125 @@
+/* ================= MUGENBUNKO DESIGN TOKENS =================
+   Một nguồn duy nhất cho màu, chữ, khoảng cách và bo góc.
+   Tên biến cũ (--sakura-pink, --text-muted, --border-radius-*) được giữ để
+   các file CSS hiện có không phải đổi cùng lúc.
+
+   Tương phản đã đo (WCAG 2.1, chữ thường cần >= 4.5:1):
+   Washi    chữ phụ #5f676e: 5.42 trên nền, 5.75 trên thẻ; sakura #c2365a: 4.99 trên nền, 5.29 với chữ trắng
+   Sepia    chữ phụ #62584a: 5.56 / 6.29;                  sakura #b3304f: 4.85 / 6.08 với chữ trắng
+   Charcoal chữ phụ #9aa1a8: 6.51 trên thẻ;                 sakura #e05275: 5.02 trên nền
+*/
+
+:root {
+    /* Thương hiệu: giá trị mặc định là theme Washi */
+    --sakura-pink: #c2365a;
+    --sakura-pink-hover: #a32b4b;
+    --sakura-pink-light: #fef0f3;
+    --sakura-fill: #c2365a;           /* nền nút/nhãn có chữ trắng: 5.29:1 */
+    --sakura-decor: #e05275;          /* chỉ dùng cho trang trí, không dùng cho chữ nhỏ */
+    --indigo-blue: #1c2d37;           /* 藍 ai: mảng tối mang cấu trúc */
+    --indigo-blue-hover: #293f4c;
+    --text-muted: #5f676e;
+
+    /* Chữ */
+    --font-serif: 'Literata', 'Noto Serif JP', Georgia, serif;
+    --font-sans: 'Be Vietnam Pro', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-jp: 'Noto Serif JP', 'Literata', serif;
+
+    /* Thang chữ tỉ lệ 1.25, thân chữ 17px */
+    --fs-xs: 0.8125rem;   /* 13 */
+    --fs-sm: 0.9375rem;   /* 15 */
+    --fs-md: 1.0625rem;   /* 17 */
+    --fs-lg: 1.3125rem;   /* 21 */
+    --fs-xl: 1.625rem;    /* 26 */
+    --fs-2xl: 2.0625rem;  /* 33 */
+    --fs-3xl: 2.5625rem;  /* 41 */
+
+    /* Khoảng cách theo bước 4px */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-6: 24px;
+    --space-8: 32px;
+    --space-10: 40px;
+    --space-12: 48px;
+    --space-16: 64px;
+
+    /* Bo góc theo cấp bậc */
+    --radius-book: 2px;   /* bìa sách */
+    --radius-chip: 4px;   /* chip, input */
+    --radius-card: 10px;  /* thẻ, panel */
+    --radius-pill: 999px; /* nút tròn, nhãn */
+    --border-radius-sm: var(--radius-chip);
+    --border-radius-md: 8px;
+    --border-radius-lg: 16px;
+
+    /* Bóng và chuyển động */
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.06);
+    --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.1);
+    --shadow-book: 0 1px 2px rgba(20, 16, 10, 0.18), 0 6px 14px -6px rgba(20, 16, 10, 0.35);
+    --transition-smooth: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+
+    /* Màu nhãn bunko theo thể loại (màu truyền thống Nhật).
+       Chữ ngà #f6f1e7 trên các nền này đều >= 5.3:1; chữ màu nhãn trên obi >= 5.1:1. */
+    --genre-fantasy: #2f4a6d;   /* 藍 ai */
+    --genre-isekai: #365f52;    /* 青竹 aotake */
+    --genre-romance: #8c4a5a;   /* 臙脂 enji */
+    --genre-scifi: #3b3355;     /* 紫紺 shikon */
+    --genre-slice: #7d5a1e;     /* 黄土 oudo */
+    --genre-default: #34312e;   /* 墨 sumi */
+    --cover-ink: #f6f1e7;       /* chữ trên bìa */
+    --cover-obi: #efe7d8;       /* giấy obi */
+    --cover-dim: 1;             /* độ sáng bìa sinh tự động */
+}
+
+/* Washi: giấy kem (mặc định) */
+.theme-washi {
+    --bg-base: #faf8f5;
+    --bg-card: #ffffff;
+    --bg-card-hover: #fdfcfb;
+    --border-color: #eae5dc;
+    --text-main: #2a2e30;
+    --text-content: #3a3f42;
+    --reader-bg: #fdfbf7;
+    --sidebar-bg: #f5f1ea;
+    --accent-glow: rgba(224, 82, 117, 0.08);
+}
+
+/* Sepia: giấy cũ */
+.theme-sepia {
+    --bg-base: #efe5cc;
+    --bg-card: #f9f3e3;
+    --bg-card-hover: #fcf9f0;
+    --border-color: #dbcca9;
+    --text-main: #3d2f1f;
+    --text-content: #4a3c2b;
+    --text-muted: #62584a;
+    --sakura-pink: #b3304f;
+    --sakura-pink-hover: #962840;
+    --sakura-fill: #b3304f;
+    --reader-bg: #f4edd8;
+    --sidebar-bg: #e6d8b6;
+    --accent-glow: rgba(224, 82, 117, 0.12);
+}
+
+/* Charcoal: chế độ tối */
+.theme-charcoal {
+    --bg-base: #121214;
+    --bg-card: #1c1c1f;
+    --bg-card-hover: #242428;
+    --border-color: #2e2e33;
+    --text-main: #e2e2e7;
+    --text-content: #c7c7cf;
+    --text-muted: #9aa1a8;
+    --sakura-pink: #e05275;
+    --sakura-pink-hover: #f16886;
+    --indigo-blue-hover: #34505f;
+    --reader-bg: #161618;
+    --sidebar-bg: #1c1c1f;
+    --accent-glow: rgba(224, 82, 117, 0.2);
+    --cover-obi: #d9d0bf;
+    --cover-dim: 0.88;
+}

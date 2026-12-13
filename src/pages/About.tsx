@@ -61,7 +61,7 @@ const paths = [
     icon: Icons.MessageSquare,
     title: "Tìm người cùng gu.",
     text: "Có những cảm xúc cần được kể lại sau dòng cuối. Chia sẻ cảm nhận, thảo luận và tìm gợi ý đọc từ cộng đồng.",
-    action: "Ghé Diễn đàn",
+    action: "Ghé diễn đàn",
     view: "forum",
     label: "Dành cho chúng mình",
   },

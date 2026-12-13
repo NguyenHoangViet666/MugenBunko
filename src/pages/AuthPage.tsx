@@ -136,7 +136,7 @@ export default function AuthPage({ mode, returnTo, theme, onThemeChange, onLogin
                                 <p id="auth-otp-notice" className="auth-field-hint" role="status">{otpNotice || 'Nhận mã tại email ở trên để hoàn tất đăng ký.'}</p></div></>}
                         {!register && <div className="auth-forgot-link"><a href={authHref('forgot-password', returnTo)} aria-disabled={busy || sending}
                             onClick={event => { if (busy || sending) event.preventDefault(); }}>Quên mật khẩu?</a></div>}
-                        <button type="submit" className="primary-btn auth-submit" disabled={busy || sending || (register && !/^\d{6}$/.test(registration.otp))}>{busy ? (register ? 'Đang tạo tài khoản…' : 'Đang đăng nhập…') : register ? 'Đăng Ký Tài Khoản' : 'Đăng Nhập'}<span aria-hidden="true">→</span></button>
+                        <button type="submit" className="primary-btn auth-submit" disabled={busy || sending || (register && !/^\d{6}$/.test(registration.otp))}>{busy ? (register ? 'Đang tạo tài khoản…' : 'Đang đăng nhập…') : register ? 'Đăng ký tài khoản' : 'Đăng nhập'}<span aria-hidden="true">→</span></button>
                     </fieldset>
                 </form>
                 <p className="auth-after-form">{register ? 'Muốn viết truyện? Bạn có thể đăng ký quyền tác giả trong hồ sơ sau khi tạo tài khoản.' : 'Tủ sách và tiến độ đọc sẽ được đồng bộ khi bạn đăng nhập.'}</p>

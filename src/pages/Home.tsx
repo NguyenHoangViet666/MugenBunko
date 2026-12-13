@@ -637,7 +637,7 @@ export default function Home({
         const allThemes = [
             {
                 id: 'isekai-fantasy',
-                title: 'Dị Giới Khởi Nguyên',
+                title: 'Dị giới khởi nguyên',
                 badge: 'Isekai • Fantasy',
                 desc: 'Hành trình chuyển sinh, khai phá thế giới ma pháp kỳ bí và xây dựng huyền thoại từ con số 0.',
                 iconName: 'Sword' as const,
@@ -648,8 +648,8 @@ export default function Home({
             },
             {
                 id: 'romance-sliceoflife',
-                title: 'Thanh Xuân & Ngọt Ngào',
-                badge: 'Romance • Đời Thường',
+                title: 'Thanh xuân & ngọt ngào',
+                badge: 'Romance • Đời thường',
                 desc: 'Những rung động tinh khôi dưới mái trường và mẩu chuyện thường nhật ấm áp xoa dịu tâm hồn.',
                 iconName: 'Heart' as const,
                 filterGenre: 'Romance',
@@ -659,8 +659,8 @@ export default function Home({
             },
             {
                 id: 'completed-masterpieces',
-                title: 'Đại Kết Cục Hoàn Hảo',
-                badge: 'Đã Hoàn Thành',
+                title: 'Đại kết cục hoàn hảo',
+                badge: 'Đã hoàn thành',
                 desc: 'Thưởng thức trọn vẹn từ mở đầu đến kết thúc hoàn mỹ, không lo drop hay mòn mỏi chờ chương.',
                 iconName: 'Crown' as const,
                 filterGenre: 'Tất cả',
@@ -670,8 +670,8 @@ export default function Home({
             },
             {
                 id: 'oneshot-spotlight',
-                title: 'Siêu Phẩm Oneshot',
-                badge: 'Truyện Ngắn',
+                title: 'Siêu phẩm oneshot',
+                badge: 'Truyện ngắn',
                 desc: 'Những áng văn tinh túy, giàu cảm xúc cô đọng trọn vẹn trong một chương duy nhất.',
                 iconName: 'Zap' as const,
                 filterGenre: 'Tất cả',
@@ -681,8 +681,8 @@ export default function Home({
             },
             {
                 id: 'adventure-action',
-                title: 'Hành Trình Vô Tận',
-                badge: 'Phiêu Lưu • Hành Động',
+                title: 'Hành trình vô tận',
+                badge: 'Phiêu lưu • Hành động',
                 desc: 'Vượt qua hiểm nguy, thám hiểm di tích cổ đại và đối đầu những quái thú huyền thoại.',
                 iconName: 'Compass' as const,
                 filterGenre: 'Phiêu lưu',
@@ -692,8 +692,8 @@ export default function Home({
             },
             {
                 id: 'mystery-investigation',
-                title: 'Mê Cung Trí Tuệ',
-                badge: 'Trinh Thám • Bí Ẩn',
+                title: 'Mê cung trí tuệ',
+                badge: 'Trinh thám • Bí ẩn',
                 desc: 'Những vụ án hóc búa, suy luận sắc bén và những nút thắt cốt truyện không thể đoán trước.',
                 iconName: 'Shield' as const,
                 filterGenre: 'Trinh thám',
@@ -703,8 +703,8 @@ export default function Home({
             },
             {
                 id: 'healing-gourmet',
-                title: 'Trạm Dừng Chữa Lành',
-                badge: 'Ẩm Thực • Thư Giãn',
+                title: 'Trạm dừng chữa lành',
+                badge: 'Ẩm thực • Thư giãn',
                 desc: 'Hương vị ẩm thực mê hoặc và những câu chuyện nhẹ nhàng giúp xua tan mọi âu lo mệt mỏi.',
                 iconName: 'Coffee' as const,
                 filterGenre: 'Cooking',
@@ -714,8 +714,8 @@ export default function Home({
             },
             {
                 id: 'hot-sensations',
-                title: 'Tâm Điểm Thịnh Hành',
-                badge: 'Xu Hướng Độc Giả',
+                title: 'Tâm điểm thịnh hành',
+                badge: 'Xu hướng độc giả',
                 desc: 'Các bộ truyện được cộng đồng đón đọc và bàn luận sôi nổi nhất những ngày qua.',
                 iconName: 'Flame' as const,
                 filterGenre: 'Tất cả',
@@ -934,7 +934,7 @@ export default function Home({
                                 aria-pressed={Boolean(isSaved)}
                             >
                                 <Icons.Bookmark filled={Boolean(isSaved)} />
-                                <span>{isSaved ? 'Đã Lưu' : 'Lưu Tủ'}</span>
+                                <span>{isSaved ? 'Đã lưu' : 'Lưu tủ'}</span>
                             </button>
                         )}
                     </div>
@@ -985,7 +985,7 @@ export default function Home({
                             <div className="featured-info">
                                 <div className="featured-badges-row">
                                     <span className="hero-editorial-badge">
-                                        <Icons.Sparkles /> Đề Cử #{heroIdx + 1}
+                                        <Icons.Sparkles /> Đề cử #{heroIdx + 1}
                                     </span>
                                     {(currentHero.genre || '').split(',').map(genre => genre.trim()).filter(Boolean).map(genre => (
                                         <button
@@ -1221,14 +1221,14 @@ export default function Home({
                 {/* LEFT MAIN COLUMN */}
                 <div className="main-column" style={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>
                     
-                    {/* BENTO READING HUB ("Tiếp Tục Đọc Dở & Góc Thống Kê") */}
+                    {/* BENTO READING HUB ("Tiếp tục đọc dở & góc thống kê") */}
                     <div className={`reading-hub-bento-grid ${readingHistory.length > 0 ? 'has-split' : ''}`}>
                         {readingHistory.length > 0 ? (
                             <div className="reading-history-card-bento">
                                 <div className="reading-history-header-v2" style={{ justifyContent: 'space-between' }}>
                                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
                                         <Icons.History />
-                                        <span>Tiếp Tục Đọc Dở</span>
+                                        <span>Tiếp tục đọc dở</span>
                                     </span>
                                     <span style={{ fontSize: '0.72rem', fontWeight: 500, color: 'var(--text-muted)', fontFamily: 'var(--font-sans)' }}>
                                         Chạm để mở chương đang đọc
@@ -1268,7 +1268,7 @@ export default function Home({
                                                         </span>
                                                     </div>
                                                     <div style={{ width: '100%', height: '4px', background: 'var(--border-color)', borderRadius: '2px', marginTop: '3px', overflow: 'hidden' }}>
-                                                        <div style={{ width: `${pct}%`, height: '100%', background: 'var(--sakura-pink)', transition: 'width 0.3s ease' }} title={`Đã đọc ${pct}%`}></div>
+                                                        <div style={{ width: `${pct}%`, height: '100%', background: 'var(--sakura-fill)', transition: 'width 0.3s ease' }} title={`Đã đọc ${pct}%`}></div>
                                                     </div>
                                                 </div>
                                                 <button
@@ -1311,7 +1311,7 @@ export default function Home({
                                 <div>
                                     <div className="reading-glance-header">
                                         <Icons.Bookmark filled={true} />
-                                        <span>Góc Đọc Của Bạn</span>
+                                        <span>Góc đọc của bạn</span>
                                     </div>
                                     <div className="reading-glance-stats">
                                         <div className="reading-glance-stat-item">
@@ -1329,14 +1329,14 @@ export default function Home({
                                         className="reading-glance-cta-btn"
                                         onClick={() => setCurrentView('library')}
                                     >
-                                        <Icons.Book /> Vào Tủ Sách Cá Nhân
+                                        <Icons.Book /> Vào tủ sách cá nhân
                                     </button>
                                 ) : (
                                     <button
                                         className="reading-glance-cta-btn"
                                         onClick={() => setLoginModalOpen(true)}
                                     >
-                                        <Icons.User /> Đăng Nhập Đồng Bộ Tủ Sách
+                                        <Icons.User /> Đăng nhập để đồng bộ tủ sách
                                     </button>
                                 )}
                             </div>
@@ -1394,14 +1394,14 @@ export default function Home({
                         );
                     })()}
 
-                    {/* SECTION: LIVE CHAPTER FEED ("Chương Mới Cập Nhật") */}
+                    {/* SECTION: LIVE CHAPTER FEED ("Chương mới cập nhật") */}
                     {latestChapters.length > 0 && (
                         <div className="live-chapters-card">
                             <div className="live-chapters-header">
                                 <h3 className="live-chapters-title">
                                     <span className="live-pulse-dot" />
                                     <Icons.Zap />
-                                    <span>Chương Mới Cập Nhật</span>
+                                    <span>Chương mới cập nhật</span>
                                 </h3>
                                 <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
                                     Cập nhật liên tục từ các tác giả
@@ -1446,7 +1446,7 @@ export default function Home({
                             <div className="home-section-header">
                                 <h2 className="home-section-title">
                                     <span className="section-icon-mono"><Icons.Sparkles /></span>
-                                    <span>Dành Riêng Cho Bạn</span>
+                                    <span>Dành riêng cho bạn</span>
                                 </h2>
                                 <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
                                     Dựa trên sở thích đọc của bạn
@@ -1476,35 +1476,35 @@ export default function Home({
                                     aria-pressed={activeDiscoveryTab === 'trending'}
                                     onClick={() => setActiveDiscoveryTab('trending')}
                                 >
-                                    <Icons.Flame /> Thịnh Hành
+                                    <Icons.Flame /> Thịnh hành
                                 </button>
                                 <button
                                     className={`discovery-tab-btn ${activeDiscoveryTab === 'newest' ? 'active' : ''}`}
                                     aria-pressed={activeDiscoveryTab === 'newest'}
                                     onClick={() => setActiveDiscoveryTab('newest')}
                                 >
-                                    <Icons.Clock /> Mới Nhất
+                                    <Icons.Clock /> Mới nhất
                                 </button>
                                 <button
                                     className={`discovery-tab-btn ${activeDiscoveryTab === 'top-rated' ? 'active' : ''}`}
                                     aria-pressed={activeDiscoveryTab === 'top-rated'}
                                     onClick={() => setActiveDiscoveryTab('top-rated')}
                                 >
-                                    <Icons.Star /> Đánh Giá Cao
+                                    <Icons.Star /> Đánh giá cao
                                 </button>
                                 <button
                                     className={`discovery-tab-btn ${activeDiscoveryTab === 'oneshot' ? 'active' : ''}`}
                                     aria-pressed={activeDiscoveryTab === 'oneshot'}
                                     onClick={() => setActiveDiscoveryTab('oneshot')}
                                 >
-                                    <Icons.Book /> Truyện Ngắn
+                                    <Icons.Book /> Truyện ngắn
                                 </button>
                                 <button
                                     className={`discovery-tab-btn ${activeDiscoveryTab === 'completed' ? 'active' : ''}`}
                                     aria-pressed={activeDiscoveryTab === 'completed'}
                                     onClick={() => setActiveDiscoveryTab('completed')}
                                 >
-                                    <Icons.CheckCircle /> Hoàn Thành
+                                    <Icons.CheckCircle /> Hoàn thành
                                 </button>
                             </div>
 
@@ -1602,7 +1602,7 @@ export default function Home({
                             </div>
                             <div className="literary-quote-author">
                                 <Icons.Book />
-                                <span>{spotlightNovel ? spotlightNovel.title : 'MugenBunko Tuyển Tập'}</span>
+                                <span>{spotlightNovel ? spotlightNovel.title : 'Tuyển tập MugenBunko'}</span>
                                 <span>•</span>
                                 <span>{spotlightNovel?.author || spotlightNovel?.author_name || 'Tác giả Mugen'}</span>
                             </div>
@@ -1643,7 +1643,7 @@ export default function Home({
                                     }
                                 }}
                             >
-                                <Icons.User /> Ghé Thăm Tác Giả
+                                <Icons.User /> Ghé thăm tác giả
                             </button>
                         </div>
                     </div>
@@ -1654,7 +1654,7 @@ export default function Home({
                             <h3 className="themed-collections-title">
                                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
                                     <Icons.FolderPlus />
-                                    <span>Tuyển Tập Chủ Đề</span>
+                                    <span>Tuyển tập chủ đề</span>
                                 </span>
                                 <span className="daily-refreshed-badge">
                                     <Icons.Clock /> Cập nhật ngày {todayDateString}
@@ -1744,7 +1744,7 @@ export default function Home({
                             <div className="rising-gems-header">
                                 <h3 className="rising-gems-title">
                                     <Icons.Sparkles />
-                                    <span>Tân Binh Triển Vọng</span>
+                                    <span>Tân binh triển vọng</span>
                                 </h3>
                                 <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>Tác phẩm tiềm năng được cộng đồng đánh giá cao</span>
                             </div>
@@ -1794,7 +1794,7 @@ export default function Home({
                         <div className="forum-highlights-header">
                             <h3 className="forum-highlights-title">
                                 <Icons.MessageSquare />
-                                <span>Thảo Luận Sôi Nổi</span>
+                                <span>Thảo luận sôi nổi</span>
                             </h3>
                             <button
                                 className="outline-btn small"
@@ -1840,7 +1840,7 @@ export default function Home({
                                         onClick={() => setCurrentView('forum')}
                                     >
                                         <div style={{ minWidth: 0, flex: 1 }}>
-                                            <div className="forum-thread-title">Góc thảo luận: Thể loại Isekai & Xây dựng thế giới bạn yêu thích nhất?</div>
+                                            <div className="forum-thread-title">Góc thảo luận: Thể loại Isekai & xây dựng thế giới bạn yêu thích nhất?</div>
                                             <div className="forum-thread-meta">
                                                 <span>@mugen_admin</span>
                                                 <span>•</span>
@@ -1884,7 +1884,7 @@ export default function Home({
                             <div className="genre-matrix-header">
                                 <h3 className="genre-matrix-title">
                                     <Icons.Grid />
-                                    <span>Bản Đồ Thể Loại & Xu Hướng</span>
+                                    <span>Bản đồ thể loại & xu hướng</span>
                                 </h3>
                                 <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>Khám phá tác phẩm theo gu đọc của bạn</span>
                             </div>
@@ -1937,9 +1937,9 @@ export default function Home({
                                 <span>
                                     {currentUser
                                         ? (currentUser.roles?.includes('author') || currentUser.roles?.includes('admin') || currentUser.roles?.includes('moderator')
-                                            ? 'Mở Studio Tác Giả'
-                                            : 'Đăng Ký Làm Tác Giả')
-                                        : 'Bắt Đầu Sáng Tác Ngay'}
+                                            ? 'Mở Studio tác giả'
+                                            : 'Đăng ký làm tác giả')
+                                        : 'Bắt đầu sáng tác ngay'}
                                 </span>
                             </button>
                         </div>
@@ -1950,7 +1950,7 @@ export default function Home({
                                     <Icons.Feather />
                                 </div>
                                 <div className="author-callout-feature-text">
-                                    <strong>Soạn Thảo Chuẩn Mực</strong>
+                                    <strong>Soạn thảo chuẩn mực</strong>
                                     <span>Trình soạn thảo tiện lợi, tự động lưu và hẹn giờ đăng chương.</span>
                                 </div>
                             </div>
@@ -1960,7 +1960,7 @@ export default function Home({
                                     <Icons.Shield />
                                 </div>
                                 <div className="author-callout-feature-text">
-                                    <strong>Tôn Trọng Tác Quyền</strong>
+                                    <strong>Tôn trọng tác quyền</strong>
                                     <span>Bản quyền 100% thuộc về bạn, môi trường sáng tác phi thương mại.</span>
                                 </div>
                             </div>
@@ -1970,7 +1970,7 @@ export default function Home({
                                     <Icons.BarChart />
                                 </div>
                                 <div className="author-callout-feature-text">
-                                    <strong>Thống Kê Trực Quan</strong>
+                                    <strong>Thống kê trực quan</strong>
                                     <span>Theo dõi lượt đọc, tương tác nhận xét và tăng trưởng người theo dõi.</span>
                                 </div>
                             </div>
@@ -1985,7 +1985,7 @@ export default function Home({
                     <div className="sidebar-bento-card">
                         <h3 className="sidebar-bento-title">
                             <span className="title-icon-mono"><Icons.Trophy /></span>
-                            <span>Bảng Xếp Hạng</span>
+                            <span>Bảng xếp hạng</span>
                         </h3>
 
                         {/* Ranking Criterion Tabs */}
@@ -2057,7 +2057,7 @@ export default function Home({
                     <div className="sidebar-bento-card">
                         <h3 className="sidebar-bento-title">
                             <span className="title-icon-mono"><Icons.Crown /></span>
-                            <span>Cao Thủ Wibu Tuần</span>
+                            <span>Cao thủ Wibu tuần</span>
                         </h3>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                             {(() => {
@@ -2109,7 +2109,7 @@ export default function Home({
                         <div className="sidebar-bento-card">
                             <h3 className="sidebar-bento-title">
                                 <span className="title-icon-mono"><Icons.Activity /></span>
-                                <span>Nhịp Sống MugenBunko</span>
+                                <span>Nhịp sống MugenBunko</span>
                             </h3>
                             <div className="platform-pulse-grid">
                                 <div className="platform-pulse-box">
@@ -2136,7 +2136,7 @@ export default function Home({
                                 <span className="title-icon-mono">
                                     {activeFeedbackTab === 'comments' ? <Icons.Comment /> : <Icons.Star />}
                                 </span>
-                                <span>Ý Kiến & Đánh Giá Mới</span>
+                                <span>Ý kiến & đánh giá mới</span>
                             </h3>
 
                             <div className="ranking-tabs-row">

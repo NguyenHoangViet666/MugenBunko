@@ -45,7 +45,7 @@ export default function EditNovelModal({
         <div className="modal-overlay" onClick={(e) => { if ((e.target as HTMLElement).className === 'modal-overlay') setEditNovelModalOpen(false); }}>
             <div className="modal-content">
                 <div className="modal-header">
-                    <h3>Chỉnh Sửa Thông Tin Tác Phẩm</h3>
+                    <h3>Chỉnh sửa thông tin tác phẩm</h3>
                     <button className="close-btn" onClick={() => setEditNovelModalOpen(false)}>&times;</button>
                 </div>
                 <div className="modal-body">
@@ -129,7 +129,7 @@ export default function EditNovelModal({
                         <label>Tóm tắt cốt truyện</label>
                         <textarea placeholder="Nội dung tóm tắt cốt truyện..." value={editNovelSummary} onChange={(e) => setEditNovelSummary(e.target.value)} style={{width:'100%', minHeight:'100px', padding:'8px', border:'1px solid var(--border-color)', borderRadius:'4px', outline:'none', fontFamily:'inherit'}} />
                     </div>
-                    <button className="primary-btn w-100" onClick={submitEditNovel}>Lưu Thay Đổi</button>
+                    <button className="primary-btn w-100" onClick={submitEditNovel}>Lưu thay đổi</button>
                 </div>
             </div>
         </div>
