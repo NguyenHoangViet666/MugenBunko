@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { User, Novel } from '../types';
 import { Icons } from '../components/Icons';
+import BunkoCover from '../components/BunkoCover';
 import { PageLoading, PageError } from '../components/LoadState';
 import { publishedChapterCount } from '../utils/novelSummary';
 
@@ -341,7 +342,7 @@ export default function Explore({
                                     return (
                                         <div key={novel.id} className="novel-card-v2" onClick={() => openNovelDetail(novel.id)}>
                                             <div className="novel-cover-wrapper-v2">
-                                                <img src={novel.cover} alt={novel.title} className="novel-cover-img-v2" loading="lazy" />
+                                                <BunkoCover novel={novel} alt={novel.title} className="novel-cover-img-v2" loading="lazy" />
                                                 <div className="novel-badges-overlay">
                                                     <span className="novel-badge-status">
                                                         {novel.status === 'completed' ? 'Hoàn thành' : novel.status === 'paused' ? 'Tạm ngưng' : novel.status === 'suspended' ? 'Đã khóa' : 'Đang ra'}
@@ -446,7 +447,7 @@ export default function Explore({
                                             }}
                                         >
                                             <div style={{ position: 'relative', width: '80px', height: '112px', flexShrink: 0, borderRadius: '4px', overflow: 'hidden', border: '1px solid var(--border-color)' }}>
-                                                <img src={novel.cover} alt={novel.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} loading="lazy" />
+                                                <BunkoCover novel={novel} alt={novel.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} loading="lazy" />
                                                 <span className="novel-badge-status" style={{ position: 'absolute', bottom: '4px', left: '4px', fontSize: '0.6rem', padding: '1px 5px' }}>
                                                     {novel.status === 'completed' ? 'Hoàn' : 'Đang ra'}
                                                 </span>
@@ -624,7 +625,7 @@ export default function Explore({
                                 display: 'flex', gap: '10px', alignItems: 'center', background: 'var(--bg-base)', padding: '10px', borderRadius: '6px', border: '1px solid var(--border-color)', marginBottom: '14px',
                                 overflow: 'hidden', width: '100%', boxSizing: 'border-box'
                             }}>
-                                <img src={gachaNovel.cover} alt="cover" style={{ width: '40px', height: '55px', objectFit: 'cover', borderRadius: '4px', border: '1px solid var(--border-color)', flexShrink: 0 }} />
+                                <BunkoCover novel={gachaNovel} alt="" style={{ width: '40px', height: '55px', objectFit: 'cover', borderRadius: '4px', border: '1px solid var(--border-color)', flexShrink: 0 }} />
                                 <div style={{ flexGrow: 1, minWidth: 0 }}>
                                     <h4 style={{ fontSize: '0.82rem', margin: '0 0 4px 0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: 'var(--text-main)' }}>{gachaNovel.title}</h4>
                                     <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>Tác giả: {gachaNovel.author || gachaNovel.author_name || "Ẩn danh"}</span>

@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Novel } from '../types';
+import BunkoCover from '../components/BunkoCover';
+import { hasUploadedCover } from '../utils/bunkoCover';
 import { PageLoading, PageError } from '../components/LoadState';
 import { NovelShelfCard } from '../components/NovelShelfCard';
 
@@ -16,7 +18,7 @@ export default function PublicCollection({ shareId, API_BASE, openNovelDetail }:
     }, [shareId, API_BASE, attempt]);
     if (error) return <PageError message={error} onRetry={() => setAttempt(a => a + 1)} />;
     if (!collection) return <PageLoading />;
-    return <div className="page-view active public-collection"><header className="library-hero"><div><span className="eyebrow">Bộ sưu tập của {collection.ownerName}</span><h1>{collection.name}</h1><p>{collection.description}</p><span className="library-count">{collection.novels.length} tác phẩm</span></div>{collection.cover && <img className="collection-hero-cover" src={collection.cover} alt="" />}</header>
+    return <div className="page-view active public-collection"><header className="library-hero"><div><span className="eyebrow">Bộ sưu tập của {collection.ownerName}</span><h1>{collection.name}</h1><p>{collection.description}</p><span className="library-count">{collection.novels.length} tác phẩm</span></div>{hasUploadedCover(collection.cover) ? <img className="collection-hero-cover" src={collection.cover} alt="" /> : collection.novels[0] && <BunkoCover novel={collection.novels[0]} className="collection-hero-cover" alt="" />}</header>
         <div className="shelf-card-grid">{collection.novels.map(novel => <NovelShelfCard key={novel.id} novel={novel} onOpen={() => openNovelDetail(novel.id)} />)}</div>
         {!collection.novels.length && <p className="collection-empty">Bộ sưu tập chưa có tác phẩm được xuất bản.</p>}</div>;
 }

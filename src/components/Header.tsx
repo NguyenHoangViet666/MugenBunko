@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef } from 'react';
 import { calculateUserLevel } from '../utils/levelHelper';
 import { User, Novel } from '../types';
 import { Icons } from './Icons';
+import BunkoCover from './BunkoCover';
 import { authHref } from '../utils/authNavigation';
 import { getLastReading } from '../utils/lastReading';
 
@@ -111,7 +112,7 @@ export default function Header({
 
                 {lastReading && <a className="header-resume" href={`#/novel/${lastReading.novel.id}/reader/${lastReading.chapterIndex}`}
                     aria-label={`Đọc tiếp ${lastReading.novel.title}, ${lastReading.chapter.title}`} title={`${lastReading.novel.title} · ${lastReading.chapter.title}`}>
-                    <img src={lastReading.novel.cover} alt="" onError={event => { event.currentTarget.onerror = null; event.currentTarget.src = '/assets/default_novel_cover.png'; }} />
+                    <BunkoCover novel={lastReading.novel} alt="" />
                     <span className="header-resume-copy"><small>Đọc tiếp<span> · Ch.{lastReading.chapterIndex + 1}</span></small><strong>{lastReading.novel.title}</strong></span>
                     <span className="header-resume-arrow" aria-hidden="true">→</span>
                 </a>}
