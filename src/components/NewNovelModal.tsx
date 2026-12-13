@@ -45,7 +45,7 @@ export default function NewNovelModal({
         <div className="modal-overlay" onClick={(e) => { if ((e.target as HTMLElement).className === 'modal-overlay') setNewNovelModalOpen(false); }}>
             <div className="modal-content">
                 <div className="modal-header">
-                    <h3>Tạo Tác Phẩm Light Novel Mới</h3>
+                    <h3>Tạo tác phẩm light novel mới</h3>
                     <button className="close-btn" onClick={() => setNewNovelModalOpen(false)}>&times;</button>
                 </div>
                 <div className="modal-body">

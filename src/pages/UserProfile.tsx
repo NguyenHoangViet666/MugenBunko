@@ -228,7 +228,7 @@ export default function UserProfile({
         <div className="page-view active">
             <div className="studio-header">
                 <div>
-                    <h2>{isPublic ? `Trang Cá Nhân Của ${targetUser.displayname}` : 'Thông Tin Cá Nhân'}</h2>
+                    <h2>{isPublic ? `Trang cá nhân của ${targetUser.displayname}` : 'Thông tin cá nhân'}</h2>
                     <p className="subtitle">
                         {isPublic
                             ? `Khám phá tác phẩm, bài đăng diễn đàn của @${targetUser.username}.`
@@ -519,7 +519,7 @@ export default function UserProfile({
                                                 <div className="novel-cover-wrapper">
                                                     <img src={novel.cover} alt={novel.title} className="novel-cover-img" loading="lazy" />
                                                     <div className="novel-card-badges-container">
-                                                        <span className="novel-card-badge" style={{ background: 'var(--sakura-pink)' }}>{novel.status === 'completed' ? 'Hoàn' : novel.status === 'paused' ? 'Ngưng' : novel.status === 'suspended' ? 'Khóa' : 'Đang ra'}</span>
+                                                        <span className="novel-card-badge" style={{ background: 'var(--sakura-fill)' }}>{novel.status === 'completed' ? 'Hoàn' : novel.status === 'paused' ? 'Ngưng' : novel.status === 'suspended' ? 'Khóa' : 'Đang ra'}</span>
                                                         <span className="novel-card-format-badge">{novel.type === 'oneshot' ? 'Oneshot' : 'Series'}</span>
                                                     </div>
                                                 </div>
@@ -578,7 +578,7 @@ export default function UserProfile({
                                                         color: post.category === 'notice' ? '#ef4444' : 'var(--text-muted)',
                                                         fontWeight: 650
                                                     }}>
-                                                        {post.category === 'notice' ? 'Thông Báo' : post.category === 'chat' ? 'Trò Chuyện' : post.category === 'review' ? 'Đánh Giá' : 'Hỏi Đáp'}
+                                                        {post.category === 'notice' ? 'Thông báo' : post.category === 'chat' ? 'Trò chuyện' : post.category === 'review' ? 'Đánh giá' : 'Hỏi đáp'}
                                                     </span>
                                                     <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>{new Date(post.created_at).toLocaleDateString('vi-VN')}</span>
                                                 </div>

@@ -1295,24 +1295,24 @@ export default function App() {
     // ----------------------------------------------------
     const renderBreadcrumbs = () => {
         const items = [
-            <span key="home" onClick={() => { setCurrentView('home'); setActiveNovelId(null); }} className="breadcrumb-item link">Thư Viện</span>
+            <span key="home" onClick={() => { setCurrentView('home'); setActiveNovelId(null); }} className="breadcrumb-item link">Thư viện</span>
         ];
 
         if (currentView === 'library') {
-            items.push(<span key="lib" className="breadcrumb-item active">Tủ Sách Cá Nhân</span>);
+            items.push(<span key="lib" className="breadcrumb-item active">Tủ sách cá nhân</span>);
         } else if (currentView === 'detail') {
             const novel = novels.find(n => n.id === activeNovelId);
             items.push(<span key="det" className="breadcrumb-item active">{novel ? novel.title : 'Chi tiết tác phẩm'}</span>);
         } else if (currentView === 'studio') {
-            items.push(<span key="std" className="breadcrumb-item active">Studio Tác Giả</span>);
+            items.push(<span key="std" className="breadcrumb-item active">Studio tác giả</span>);
         } else if (currentView === 'mod-dashboard') {
-            items.push(<span key="mod" className="breadcrumb-item active">Bảng Kiểm Duyệt Mod</span>);
+            items.push(<span key="mod" className="breadcrumb-item active">Bảng kiểm duyệt mod</span>);
         } else if (currentView === 'admin-dashboard') {
-            items.push(<span key="adm" className="breadcrumb-item active">Trang Quản Trị Admin</span>);
+            items.push(<span key="adm" className="breadcrumb-item active">Trang quản trị</span>);
         } else if (currentView === 'rules' || currentView === 'manage-rules') {
             items.push(<span key="rules" className="breadcrumb-item active">{currentView === 'rules' ? 'Quy định cộng đồng' : 'Quản lý quy định'}</span>);
         } else if (currentView === 'profile') {
-            items.push(<span key="prof" className="breadcrumb-item active">Thông Tin Cá Nhân</span>);
+            items.push(<span key="prof" className="breadcrumb-item active">Thông tin cá nhân</span>);
         } else if (currentView === 'about') {
             items.push(<span key="about" className="breadcrumb-item active">Về MugenBunko</span>);
         }
@@ -2522,16 +2522,16 @@ export default function App() {
                                         className={`drawer-opt-btn ${currentView === 'home' ? 'active' : ''}`}
                                         onClick={() => { setCurrentView('home'); setActiveNovelId(null); setCategoryDrawerOpen(false); }}
                                     >
-                                        Thư Viện (Trang chủ)
+                                        Thư viện (Trang chủ)
                                     </button>
                                     <button 
                                         className={`drawer-opt-btn ${currentView === 'forum' ? 'active' : ''}`}
                                         onClick={() => { setCurrentView('forum'); setActiveNovelId(null); setCategoryDrawerOpen(false); }}
                                     >
-                                        Diễn Đàn Thảo Luận
+                                        Diễn đàn thảo luận
                                     </button>
-                                    <a className={`drawer-opt-btn ${currentView === 'explore' ? 'active' : ''}`} href="#/explore" onClick={() => setCategoryDrawerOpen(false)}>Khám Phá Truyện</a>
-                                    <a className={`drawer-opt-btn ${currentView === 'library' ? 'active' : ''}`} href="#/library" onClick={() => setCategoryDrawerOpen(false)}>Tủ Sách Cá Nhân</a>
+                                    <a className={`drawer-opt-btn ${currentView === 'explore' ? 'active' : ''}`} href="#/explore" onClick={() => setCategoryDrawerOpen(false)}>Khám phá truyện</a>
+                                    <a className={`drawer-opt-btn ${currentView === 'library' ? 'active' : ''}`} href="#/library" onClick={() => setCategoryDrawerOpen(false)}>Tủ sách cá nhân</a>
                                     <button className={`drawer-opt-btn ${currentView === 'elections' ? 'active' : ''}`} onClick={() => { setCurrentView('elections'); setActiveNovelId(null); setCategoryDrawerOpen(false); }}>Bầu chọn kiểm duyệt viên</button>
                                     <button
                                         className={`drawer-opt-btn ${currentView === 'about' ? 'active' : ''}`}
@@ -2550,14 +2550,14 @@ export default function App() {
                                             className={`drawer-opt-btn ${currentView === 'studio' ? 'active' : ''}`}
                                             onClick={() => { setCurrentView('studio'); setActiveNovelId(null); setCategoryDrawerOpen(false); }}
                                         >
-                                            Studio Sáng Tác
+                                            Studio sáng tác
                                         </button>
                                         {(currentUser.roles.includes('moderator') || currentUser.roles.includes('admin')) && (
                                             <button 
                                                 className={`drawer-opt-btn ${currentView === 'mod-dashboard' ? 'active' : ''}`}
                                                 onClick={() => { setCurrentView('mod-dashboard'); setActiveNovelId(null); setCategoryDrawerOpen(false); }}
                                             >
-                                                Bảng Kiểm Duyệt
+                                                Bảng kiểm duyệt
                                             </button>
                                         )}
                                         {currentUser.roles.includes('admin') && (
@@ -2566,7 +2566,7 @@ export default function App() {
                                                     className={`drawer-opt-btn ${currentView === 'admin-dashboard' ? 'active' : ''}`}
                                                     onClick={() => { setCurrentView('admin-dashboard'); setActiveNovelId(null); setCategoryDrawerOpen(false); }}
                                                 >
-                                                    Trang Quản Trị
+                                                    Trang quản trị
                                                 </button>
                                                 <button 
                                                     className={`drawer-opt-btn ${currentView === 'manage-rules' ? 'active' : ''}`}
@@ -3236,7 +3236,7 @@ export default function App() {
                 <div className="modal-overlay active" onClick={() => setShowPublicProfileModal(false)}>
                     <div className="modal-content" onClick={(e) => e.stopPropagation()} style={{maxWidth: '420px', padding: '24px', borderRadius: '12px'}}>
                         <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px'}}>
-                            <h3 style={{margin: 0, fontSize: '1.2rem', fontWeight: 650}}>Hồ Sơ Thành Viên</h3>
+                            <h3 style={{margin: 0, fontSize: '1.2rem', fontWeight: 650}}>Hồ sơ thành viên</h3>
                             <button className="chat-header-btn" style={{color: 'var(--text-muted)'}} onClick={() => setShowPublicProfileModal(false)}>✕</button>
                         </div>
                         {loadingPublicProfile && <div style={{textAlign: 'center', padding: '20px', color: 'var(--text-muted)'}}>Đang tải hồ sơ...</div>}

@@ -99,7 +99,7 @@ try {
     await evaluate(guestReader, `localStorage.setItem('mugen_readprogress_guest_1',JSON.stringify({version:2,novelId:1,chapterId:2,chapterIndex:1,scrollRatio:.4,paragraphIndex:15,paragraphOffset:.2,completedChapterIds:[],updatedAt:Date.now()}));true`);
     await send('Page.reload', {}, guestReader);
     await waitSelector(guestReader, '.detail-actions');
-    await clickText(guestReader, 'Đọc Tiếp (Ch.2)');
+    await clickText(guestReader, 'Đọc tiếp (Ch.2)');
     await waitSelector(guestReader, '.reader-content-body p');
     assert.equal(await evaluate(guestReader, "document.querySelector('.reader-chapter-heading h1').textContent"), 'Chương 2: Khu vườn sau thư viện');
     assert.equal(await evaluate(guestReader, 'location.hash'), '#/novel/1/reader/1');

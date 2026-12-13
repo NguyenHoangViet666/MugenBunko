@@ -26,7 +26,7 @@ export default function EventDetail({
         return (
             <div className="page-view active" style={{textAlign:'center', padding:'48px'}}>
                 <h3>Không tìm thấy sự kiện</h3>
-                <button className="outline-btn small" style={{marginTop:'12px'}} onClick={() => setCurrentView('home')}>Về Trang Chủ</button>
+                <button className="outline-btn small" style={{marginTop:'12px'}} onClick={() => setCurrentView('home')}>Về trang chủ</button>
             </div>
         );
     }
@@ -37,7 +37,7 @@ export default function EventDetail({
         <div className="page-view active">
             <div className="studio-header">
                 <div>
-                    <h2>Chi Tiết Sự Kiện Hệ Thống</h2>
+                    <h2>Chi tiết sự kiện hệ thống</h2>
                     <p className="subtitle">Cập nhật những hoạt động, thử thách và phần quà hấp dẫn từ MugenBunko.</p>
                 </div>
                 <button className="outline-btn small" onClick={() => setCurrentView(isAdmin ? 'admin-dashboard' : 'home')}>
@@ -61,7 +61,7 @@ export default function EventDetail({
                             fontSize: '0.85rem',
                             fontWeight: 700
                         }}>
-                            {event.status === 'active' ? 'Đang Diễn Ra' : 'Bản Nháp (Preview)'}
+                            {event.status === 'active' ? 'Đang diễn ra' : 'Bản nháp (Preview)'}
                         </span>
                     </div>
                 </div>

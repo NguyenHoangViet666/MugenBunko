@@ -1,60 +1,4 @@
-/* ================= MUGENBUNKO COLOR TOKENS & SYSTEM ================= */
-:root {
-    --sakura-pink: #e05275;
-    --sakura-pink-hover: #f16886;
-    --sakura-pink-light: #fef0f3;
-    --indigo-blue: #1c2d37;
-    --indigo-blue-hover: #293f4c;
-    --text-muted: #737b82;
-    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
-    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.06);
-    --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.1);
-    --border-radius-sm: 4px;
-    --border-radius-md: 8px;
-    --border-radius-lg: 16px;
-    --transition-smooth: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-    --font-serif: 'Noto Serif JP', 'Georgia', serif;
-    --font-sans: 'Inter', sans-serif;
-}
-
-/* Washi Paper Theme (Default Light Mode) */
-.theme-washi {
-    --bg-base: #faf8f5;        /* Washi paper cream tone */
-    --bg-card: #ffffff;
-    --bg-card-hover: #fdfcfb;
-    --border-color: #eae5dc;
-    --text-main: #2a2e30;
-    --text-content: #3a3f42;
-    --reader-bg: #fdfbf7;
-    --sidebar-bg: #f5f1ea;
-    --accent-glow: rgba(224, 82, 117, 0.08);
-}
-
-/* Sepia Paper Theme (Vintage paper) */
-.theme-sepia {
-    --bg-base: #efe5cc;        /* Sepia beige tone */
-    --bg-card: #f9f3e3;
-    --bg-card-hover: #fcf9f0;
-    --border-color: #dbcca9;
-    --text-main: #3d2f1f;
-    --text-content: #4a3c2b;
-    --reader-bg: #f4edd8;
-    --sidebar-bg: #e6d8b6;
-    --accent-glow: rgba(224, 82, 117, 0.12);
-}
-
-/* Charcoal Theme (Dark Mode) */
-.theme-charcoal {
-    --bg-base: #121214;        /* Dark charcoal matte */
-    --bg-card: #1c1c1f;
-    --bg-card-hover: #242428;
-    --border-color: #2e2e33;
-    --text-main: #e2e2e7;
-    --text-content: #c7c7cf;
-    --reader-bg: #161618;
-    --sidebar-bg: #1c1c1f;
-    --accent-glow: rgba(224, 82, 117, 0.2);
-}
+/* Token màu, chữ, khoảng cách: xem src/styles/tokens.css (import trong main.tsx). */
 
 /* ================= BASIC RESET & LAYOUT ================= */
 * {
@@ -585,7 +529,7 @@ h1, h2, h3, h4 {
     position: absolute;
     top: -2px;
     right: -2px;
-    background-color: var(--sakura-pink);
+    background-color: var(--sakura-fill);
     color: white;
     font-size: 0.65rem;
     font-weight: 700;
@@ -822,7 +766,7 @@ h1, h2, h3, h4 {
 }
 
 .home-event-banner:hover .home-event-action {
-    background: var(--sakura-pink);
+    background: var(--sakura-fill);
     color: white;
 }
 
@@ -845,7 +789,7 @@ h1, h2, h3, h4 {
 }
 
 .home-event-dot.active {
-    background: var(--sakura-pink);
+    background: var(--sakura-fill);
     transform: scale(1.25);
 }
 
@@ -965,7 +909,7 @@ h1, h2, h3, h4 {
 }
 
 .chip.active {
-    background-color: var(--sakura-pink);
+    background-color: var(--sakura-fill);
     color: white;
     border-color: var(--sakura-pink);
 }
@@ -1051,7 +995,7 @@ h1, h2, h3, h4 {
     position: absolute;
     top: 8px;
     left: 8px;
-    background-color: var(--sakura-pink);
+    background-color: var(--sakura-fill);
     color: white;
     padding: 2px 6px;
     border-radius: 4px;
@@ -1379,7 +1323,7 @@ h1, h2, h3, h4 {
 }
 
 .lib-progress-fill {
-    background-color: var(--sakura-pink);
+    background-color: var(--sakura-fill);
     height: 100%;
 }
 
@@ -2260,7 +2204,7 @@ h1, h2, h3, h4 {
 
 .studio-ch-item .status-badge.draft {
     background-color: #eae5dc;
-    color: #737b82;
+    color: var(--text-muted);
 }
 
 .studio-ch-item .status-badge.published {
@@ -2743,7 +2687,7 @@ h1, h2, h3, h4 {
 }
 
 .checkbox-container input:checked ~ .custom-checkmark {
-    background-color: var(--sakura-pink);
+    background-color: var(--sakura-fill);
     border-color: var(--sakura-pink);
 }
 
@@ -2929,7 +2873,7 @@ h1, h2, h3, h4 {
 }
 
 .theme-charcoal .toast {
-    background-color: var(--sakura-pink);
+    background-color: var(--sakura-fill);
 }
 
 /* ================= SAKURA FLOWER PETALS FLOATING ANIMATION ================= */
@@ -3521,7 +3465,7 @@ h1, h2, h3, h4 {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    background: var(--sakura-pink);
+    background: var(--sakura-fill);
     color: #ffffff;
     border: none;
     padding: 12px 26px;
@@ -3584,7 +3528,7 @@ h1, h2, h3, h4 {
 }
 
 .hero-bookmark-cta-btn.saved {
-    background: var(--sakura-pink);
+    background: var(--sakura-fill);
     border-color: var(--sakura-pink);
     color: #ffffff;
 }
@@ -3717,7 +3661,7 @@ h1, h2, h3, h4 {
 
 .hero-dot-btn.active {
     width: 24px;
-    background: var(--sakura-pink);
+    background: var(--sakura-fill);
     box-shadow: 0 0 10px rgba(224, 82, 117, 0.6);
 }
 
@@ -6245,7 +6189,7 @@ h1, h2, h3, h4 {
 }
 
 .fb-chat-header {
-    background: var(--sakura-pink);
+    background: var(--sakura-fill);
     color: #fff;
     padding: 8px 12px;
     display: flex;
@@ -6306,7 +6250,7 @@ h1, h2, h3, h4 {
 
 .fb-chat-msg.sent {
     align-self: flex-end;
-    background: var(--sakura-pink);
+    background: var(--sakura-fill);
     color: #fff;
     border-bottom-right-radius: 2px;
 }
@@ -7039,7 +6983,7 @@ h1, h2, h3, h4 {
     width: 6px !important;
     height: 6px !important;
     border-radius: 50% !important;
-    background: var(--sakura-pink) !important;
+    background: var(--sakura-fill) !important;
     box-shadow: 0 0 8px var(--sakura-pink) !important;
 }
 
@@ -7198,7 +7142,7 @@ h1, h2, h3, h4 {
 .phone-line-fill {
     width: 68% !important;
     height: 100% !important;
-    background: var(--sakura-pink) !important;
+    background: var(--sakura-fill) !important;
 }
 
 .phone-screen-reader-lines {
@@ -8425,7 +8369,7 @@ h1, h2, h3, h4 {
 }
 
 .discovery-clear-filter-btn:hover {
-    background: var(--sakura-pink);
+    background: var(--sakura-fill);
     color: #ffffff;
 }
 

@@ -560,7 +560,7 @@ export default function RichTextEditor({
                             <button
                                 type="button"
                                 className="primary-btn small"
-                                style={{ padding: '4px 10px', fontSize: '0.72rem', background: 'var(--sakura-pink)', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', height: '28px' }}
+                                style={{ padding: '4px 10px', fontSize: '0.72rem', background: 'var(--sakura-fill)', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', height: '28px' }}
                                 onClick={() => {
                                     if (editorPrompt.type === 'link') {
                                         insertTag(`[${editorPrompt.label || 'Liên kết'}]`, `(${editorPrompt.url})`);

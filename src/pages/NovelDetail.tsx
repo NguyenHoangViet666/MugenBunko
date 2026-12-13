@@ -413,7 +413,7 @@ export default function NovelDetail({
                                 <div className="detail-actions" style={{ display: 'flex', gap: '12px', marginTop: 'auto', alignItems: 'center', flexWrap: 'wrap' }}>
                                     <button className="primary-btn" disabled={publishedChapters.length === 0} onClick={() => startReading(novel.id, 0)} style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
                                         <Icons.Book size={16} />
-                                        <span>Đọc Từ Đầu</span>
+                                        <span>Đọc từ đầu</span>
                                     </button>
 
                                     {readingProgress && (
@@ -424,7 +424,7 @@ export default function NovelDetail({
                                             title={`Tiếp tục đọc chương ${readingProgress.chapterIndex + 1}`}
                                         >
                                             <Icons.Play size={14} />
-                                            <span>Đọc Tiếp (Ch.{readingProgress.chapterIndex + 1})</span>
+                                            <span>Đọc tiếp (Ch.{readingProgress.chapterIndex + 1})</span>
                                         </button>
                                     )}
 
@@ -435,7 +435,7 @@ export default function NovelDetail({
                                             style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}
                                         >
                                             <Icons.Bookmark size={16} filled={Boolean(isSaved)} />
-                                            <span>{isSaved ? 'Đã Lưu Tủ Sách' : 'Lưu Tủ Sách'}</span>
+                                            <span>{isSaved ? 'Đã lưu vào tủ sách' : 'Lưu vào tủ sách'}</span>
                                         </button>
                                     )}
 
@@ -473,7 +473,7 @@ export default function NovelDetail({
                                 <div className="content-box">
                                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
                                         <h3 className="section-title" style={{ margin: 0 }}>
-                                            Danh Sách Tập & Chương ({publishedChapters.length})
+                                            Danh sách tập & chương ({publishedChapters.length})
                                         </h3>
                                         {publishedChapters.length > 1 && (
                                             <button
@@ -534,7 +534,7 @@ export default function NovelDetail({
 
                                 {/* Announcements */}
                                 <div className="content-box">
-                                    <h3 className="section-title">Thông Báo Của Tác Giả</h3>
+                                    <h3 className="section-title">Thông báo của tác giả</h3>
                                     <div className="announcements-list-wrapper">
                                         {announcements.filter(a => a.novelId === novel.id).length === 0 ? (
                                             <div style={{fontSize:'0.8rem', color:'var(--text-muted)', padding:'8px 0'}}>Không có thông báo mới nào từ tác giả.</div>
@@ -585,7 +585,7 @@ export default function NovelDetail({
                                                     style={{width:'100%', minHeight:'80px', padding:'8px', border:'1px solid var(--border-color)', borderRadius:'4px', outline:'none', fontFamily:'inherit', resize:'vertical'}}
                                                 />
                                                 <div className="flex-row-end" style={{marginTop:'8px'}}>
-                                                    <button className="primary-btn small" onClick={submitReview}>Gửi Đánh Giá</button>
+                                                    <button className="primary-btn small" onClick={submitReview}>Gửi đánh giá</button>
                                                  </div>
                                             </div>
                                         ) : (
@@ -645,7 +645,7 @@ export default function NovelDetail({
                                                 style={{width:'100%', minHeight:'80px', padding:'8px', border:'1px solid var(--border-color)', borderRadius:'4px', outline:'none', fontFamily:'inherit', resize:'vertical'}}
                                             />
                                             <div className="flex-row-end" style={{marginTop:'8px'}}>
-                                                <button className="primary-btn small" onClick={submitComment}>Gửi Bình Luận</button>
+                                                <button className="primary-btn small" onClick={submitComment}>Gửi bình luận</button>
                                             </div>
                                         </div>
                                     ) : (
@@ -788,7 +788,7 @@ export default function NovelDetail({
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
                                     <h3 style={{ fontSize: '1.15rem', fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-main)' }}>
                                         <Icons.Sparkles size={18} />
-                                        <span>Độc Giả Cùng Thích (Tác phẩm tương tự)</span>
+                                        <span>Độc giả cùng thích (Tác phẩm tương tự)</span>
                                     </h3>
                                     <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
                                         {novel.genre ? `Cùng thể loại #${novel.genre}` : 'Gợi ý từ thư viện'}
