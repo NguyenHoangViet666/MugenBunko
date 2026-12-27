@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import { categoryName, channels, excerpt, postImages } from '../../../shared/forum';
+import { categoryId, categoryName, channels, excerpt, postImages } from '../../../shared/forum';
 import { timeAgo } from '../../../shared/timeAgo';
 import { NewPostSheet } from '@/components/discussion/NewPostSheet';
 import { Avatar, Button, Empty, Facts, Frame, IconButton, Input, Loading, Notice, Segmented, Txt, usePalette } from '@/components/ui';
@@ -41,12 +41,14 @@ export default function CommunityScreen() {
 function PostCard({ post }: { post: ForumPost }) {
   const router = useRouter();
   const palette = usePalette();
-  const images = postImages(post);
+  // Như trên web: bài mục Spoil chỉ hiện nội dung khi người đọc chủ động mở.
+  const hidden = categoryId(post.category) === 'spoil';
+  const images = hidden ? [] : postImages(post);
   return <Pressable accessibilityRole="link" accessibilityLabel={post.title} onPress={() => router.push(`/post/${post.id}`)} style={({ pressed }) => [styles.post, { borderTopColor: palette.border, opacity: pressed ? 0.65 : 1 }]}>
     <View style={styles.author}><Avatar seed={post.author_avatar_seed || post.author_username} name={post.author_displayname} size={32} />
       <View style={{ flex: 1 }}><Txt kind="strong" lines={1}>{post.author_displayname || post.author_username}</Txt><Txt kind="small" muted>{`${timeAgo(post.created_at)}, ${categoryName(post.category)}`}</Txt></View></View>
     <Txt kind="heading">{post.title}</Txt>
-    <Txt lines={3} muted>{excerpt(post.content)}</Txt>
+    <Txt lines={3} muted>{hidden ? 'Bài này tiết lộ nội dung truyện. Chạm để xem.' : excerpt(post.content)}</Txt>
     {images.length > 0 && <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>{images.slice(0, 4).map(url => <Image key={url} accessible={false} source={{ uri: assetUrl(url) }} style={[styles.image, { backgroundColor: palette.groove }]} />)}</ScrollView>}
     <Facts items={[`${post.likes_count || 0} thích`, `${post.comments_count || 0} bình luận`]} />
   </Pressable>;

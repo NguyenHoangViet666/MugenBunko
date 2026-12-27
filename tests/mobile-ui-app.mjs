@@ -48,6 +48,9 @@ await withBrowser({ artifacts: 'mobile', fixture: { webRoot: path.resolve('mobil
     await phone.set('[aria-label="Nội dung"]', 'A post from a phone viewport.');
     await phone.click('Đăng bài');
     await saved("SELECT id FROM forum_posts WHERE title = 'Mobile UI post'", 'Forum post was not saved');
+    await db.query("INSERT INTO forum_posts (author_id, title, category, content) VALUES (3, 'Đoạn kết', 'spoil', 'Hung thủ là người gác đèn.')");
+    await go('/community', 'Bài này tiết lộ nội dung truyện');
+    assert.equal(await phone.eval("document.body.innerText.includes('Hung thủ là')"), false, 'The forum list gives a spoiler away');
     await phone.shot('community');
     await go('/chat/3?name=Test%20friend', 'Test friend');
     await phone.set('[aria-label="Tin nhắn"]', 'Hello from mobile UI');
