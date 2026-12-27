@@ -14,6 +14,7 @@ import { getSmtpOptions } from '../utils/mailer.js';
 import { logOtpFailure } from '../utils/otpDiagnostics.js';
 import { registrationOtpEmail } from '../emails/registrationOtp.js';
 import { clearSessionCookie, revokeSession, setSessionCookie } from '../utils/sessions.js';
+import { userSession } from '../utils/userSession.js';
 import { validPassword } from '../utils/passwordPolicy.js';
 import passwordRoutes from './passwords.js';
 import { recordNewUserOpening } from '../payments/walletOpening.js';
@@ -26,18 +27,6 @@ const emailValue = (value: unknown) => typeof value === 'string' ? value.trim().
 const limitedText = (value: unknown, max: number) => typeof value === 'string' && value.length <= max;
 const otpLimiter = rateLimit({ windowMs: 15 * 60000, limit: 20, store: limitStore('otp'), standardHeaders: true, legacyHeaders: false });
 const tokenFor = (user: any, authVersion = 0) => jwt.sign({ id: user.id, username: user.username, sv: authVersion }, JWT_SECRET, { algorithm: 'HS256', expiresIn: '1d', jwtid: randomUUID() });
-
-async function userSession(id: number, knownRoles?: string[]) {
-    const users = await db.query<any[]>(`SELECT id, username, displayname, email, coins, level, xp, bio,
-        avatar_seed AS avatarSeed, status, author_request, date_joined FROM users WHERE id = ?`, [id]);
-    if (!users.length) return null;
-    const [roles, bookmarks, notifications] = await Promise.all([
-        knownRoles ? Promise.resolve(knownRoles.map(role => ({ role }))) : db.query<any[]>('SELECT role FROM user_roles WHERE user_id = ?', [id]),
-        db.query<any[]>('SELECT novel_id FROM bookmarks WHERE user_id = ?', [id]),
-        db.query<any[]>("SELECT id, text, is_read AS `read`, DATE_FORMAT(created_at, '%d/%m/%Y') AS date FROM notifications WHERE user_id = ? ORDER BY id DESC LIMIT 100", [id]),
-    ]);
-    return { ...users[0], roles: roles.map(row => row.role), bookmarks: bookmarks.map(row => row.novel_id), notifications };
-}
 
 router.post('/send-otp', otpLimiter, async (req, res) => {
     const email = emailValue(req.body.email);

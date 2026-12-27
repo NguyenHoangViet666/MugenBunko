@@ -1,0 +1,26 @@
+.modal-overlay { position: fixed; inset: 0; z-index: 1200; display: flex; padding: 16px; overflow-y: auto; background: rgba(10, 12, 16, .55); animation: page-in .15s ease-out; }
+.dialog { width: 100%; margin: auto; border: 1px solid var(--border-color); border-radius: var(--radius-card); background: var(--bg-card); color: var(--text-main); box-shadow: var(--shadow-lg); animation: dialog-in .2s ease-out; }
+.dialog-small { max-width: 440px; }
+.dialog-medium { max-width: 560px; }
+.dialog-large { max-width: 960px; }
+.dialog-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 10px 10px 24px; border-bottom: 1px solid var(--border-color); }
+.dialog-header h3 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: var(--fs-lg); }
+.close-btn { width: 44px; height: 44px; flex-shrink: 0; border: 0; border-radius: 50%; background: none; color: var(--text-muted); font-size: 1.5rem; line-height: 1; }
+.close-btn:hover { background: var(--bg-base); color: var(--text-main); }
+.dialog-body, .dialog-body > form { display: flex; flex-direction: column; gap: 18px; overflow-wrap: anywhere; }
+.dialog-body { padding: 24px; }
+.dialog-check { display: flex; align-items: center; gap: 10px; min-height: 32px; font-size: var(--fs-sm); }
+.dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+
+.profile-card { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.profile-card h4 { margin: 0; font-size: var(--fs-lg); }
+.profile-card-roles { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; color: var(--text-muted); font-size: var(--fs-sm); list-style: none; }
+.profile-card-bio { font-family: var(--font-serif); white-space: pre-line; }
+.profile-card .dialog-actions { justify-content: center; }
+
+@keyframes dialog-in { from { opacity: 0; transform: translateY(12px); } }
+@media (max-width: 600px) {
+    .dialog-header { padding-left: 16px; }
+    .dialog-body { padding: 18px 16px; }
+    .dialog-actions > button { flex: 1; }
+}

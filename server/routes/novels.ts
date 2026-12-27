@@ -2,6 +2,7 @@ import { Router, Request, Response } from 'express';
 import db from '../db.js';
 import { authenticateToken, optionalAuthentication, AuthenticatedRequest } from '../middleware/auth.js';
 import { checkRole } from '../middleware/roles.js';
+import { userSession } from '../utils/userSession.js';
 import { positiveId } from '../utils/novelAccess.js';
 
 import { pagination } from '../utils/pagination.js';
@@ -292,18 +293,7 @@ router.post('/:id/bookmark', authenticateToken, async (req: AuthenticatedRequest
             await db.query("UPDATE novels SET bookmarks_count = bookmarks_count + 1 WHERE id = ?", [novelId]);
         }
 
-        // Fetch updated user
-        const users = await db.query<any[]>("SELECT * FROM users WHERE id = ?", [userId]);
-        const user = users[0];
-        const rolesData = await db.query<any[]>("SELECT role FROM user_roles WHERE user_id = ?", [userId]);
-        user.roles = rolesData.map(r => r.role);
-        const bookmarksData = await db.query<any[]>("SELECT novel_id FROM bookmarks WHERE user_id = ?", [userId]);
-        user.bookmarks = bookmarksData.map(b => b.novel_id);
-        const notifs = await db.query<any[]>("SELECT id, text, is_read as `read`, DATE_FORMAT(created_at, '%d/%m/%Y') as date FROM notifications WHERE user_id = ? ORDER BY created_at DESC", [userId]);
-        user.notifications = notifs;
-        delete user.password;
-
-        res.json({ user });
+        res.json({ user: await userSession(userId) });
     } catch (err) {
         console.error("Toggle bookmark error:", err);
         res.status(500).json({ error: "Lỗi đồng bộ tủ sách." });

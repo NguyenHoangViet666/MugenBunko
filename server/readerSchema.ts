@@ -57,4 +57,8 @@ CREATE TABLE IF NOT EXISTS chapter_versions (
     FOREIGN KEY (editor_id) REFERENCES users(id) ON DELETE SET NULL,
     INDEX idx_chapter_versions (chapter_id, id)
 ) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS site_settings (
+    name VARCHAR(60) PRIMARY KEY, value VARCHAR(500) NOT NULL,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
 `;

@@ -1,0 +1,20 @@
+.explore-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+.explore-heading h1 { margin: 0; font-size: var(--fs-2xl); line-height: 1.25; overflow-wrap: anywhere; }
+.explore-heading .outline-btn { display: inline-flex; align-items: center; gap: 8px; }
+.explore-picked { margin-bottom: 24px; padding: 0 20px; border: 1px solid var(--sakura-pink); border-radius: var(--radius-card); background: var(--bg-card); }
+.explore-picked .novel-row { border: 0; }
+.explore-filter-bar { display: flex; flex-wrap: wrap; gap: 12px; }
+.explore-filter-bar select { min-height: 44px; padding: 0 36px 0 14px; border: 1px solid var(--border-color); border-radius: var(--border-radius-md); background-color: var(--bg-card); color: var(--text-main); font: inherit; font-size: var(--fs-sm); }
+.explore-view-toggle { display: flex; margin-left: auto; border: 1px solid var(--border-color); border-radius: var(--border-radius-md); overflow: hidden; }
+.explore-view-toggle button { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 42px; border: 0; background: var(--bg-card); color: var(--text-muted); }
+.explore-view-toggle button[aria-pressed='true'] { background: var(--text-main); color: var(--bg-card); }
+.explore-count { display: flex; align-items: center; gap: 16px; min-height: 28px; margin: 16px 0; color: var(--text-muted); font-size: var(--fs-sm); }
+.pagination { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; margin-top: 40px; }
+.pagination button { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 44px; border: 1px solid transparent; border-radius: var(--border-radius-md); background: none; color: var(--text-main); font: inherit; font-size: var(--fs-sm); }
+.pagination button:hover:not(:disabled) { border-color: var(--border-color); background: var(--bg-card); }
+.pagination button[aria-current='page'] { background: var(--text-main); color: var(--bg-card); font-weight: 600; }
+@media (max-width: 600px) {
+    .explore-filter-bar { display: grid; grid-template-columns: 1fr 1fr; }
+    .explore-filter-bar select { width: 100%; min-width: 0; padding-right: 28px; }
+    .explore-view-toggle { justify-self: start; margin-left: 0; }
+}

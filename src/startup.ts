@@ -38,7 +38,7 @@ function revealApplication() {
         skipButton?.removeEventListener('click', revealApplication);
 
         // Preserve deep-link focus without changing the reader's restored scroll.
-        const section = window.location.hash.match(/^#\/rules\?section=([1-9]\d*)$/)?.[1];
+        const section = (window.location.pathname + window.location.search).match(/^\/rules\?section=([1-9]\d*)$/)?.[1];
         const ruleHeading = section ? document.querySelector<HTMLElement>(`#rule-${section} h2`) : null;
         if (ruleHeading) ruleHeading.focus({ preventScroll: true });
         else if (restoreFocus && appRoot) {
@@ -58,7 +58,26 @@ function revealApplication() {
 const maximumTimer = preloader ? window.setTimeout(revealApplication, 6000) : 0;
 skipButton?.addEventListener('click', revealApplication);
 
-export function signalStartupReady() {
+// Màn mở đầu chờ khung trang hiện ra và mọi phần đang tải lần đầu xong việc.
+let holds = 1;
+function release() {
+    if (--holds === 0) window.setTimeout(() => { if (holds === 0) signalStartupReady(); }, 0);
+}
+/** Phần đang tải gọi hàm này khi hiện ra, và gọi hàm nhận được khi tải xong. */
+export function holdStartup() {
+    if (signaled) return () => {};
+    holds++;
+    let held = true;
+    return () => { if (held) { held = false; release(); } };
+}
+let shellReleased = false;
+export function releaseStartup() {
+    if (shellReleased) return;
+    shellReleased = true;
+    release();
+}
+
+function signalStartupReady() {
     if (signaled || leaving || !preloader) return;
     signaled = true;
     const fonts = document.fonts?.ready || Promise.resolve();

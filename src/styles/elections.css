@@ -23,12 +23,6 @@
   color: var(--text-content);
   margin: 0;
 }
-.election-eyebrow {
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  color: var(--text-muted);
-}
 .election-actions {
   display: flex;
   align-items: center;
@@ -43,6 +37,7 @@
   min-height: 42px;
 }
 .election-process {
+  list-style: decimal inside;
   display: flex;
   flex-wrap: wrap;
   gap: 10px 20px;
@@ -148,10 +143,12 @@
   display: grid;
   gap: 4px;
 }
-.election-metrics strong {
+.election-metrics dd {
+  order: -1;
+  font-weight: 700;
   font-size: 1.4rem;
 }
-.election-metrics span {
+.election-metrics dt {
   color: var(--text-muted);
   font-size: 0.8rem;
 }
@@ -347,12 +344,6 @@
 .elections-embedded .election-index {
   position: static;
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-}
-.elections-embedded .election-heading {
-  flex-direction: column;
-}
-.elections-embedded .election-heading h1 {
-  font-size: 1.5rem;
 }
 @media (max-width: 900px) {
   .election-heading {

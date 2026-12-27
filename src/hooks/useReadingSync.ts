@@ -1,21 +1,20 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { API_BASE, fetchWithAuth } from '../api/client';
 import type { Novel, User } from '../types';
 import { getReadingProgress, progressKey, storeReadingProgress, type ReadingProgress } from '../utils/readingProgress';
 
 export type SyncStatus = 'local' | 'syncing' | 'synced' | 'offline' | 'error';
-type Fetcher = (url: string, options?: RequestInit) => Promise<Response>;
-export function useReadingSync(user: User | null, novels: Novel[], api: string, fetcher: Fetcher) {
+export function useReadingSync(user: User | null, novels: Novel[]) {
     const [revision, setRevision] = useState(0);
     const [initializedFor, setInitializedFor] = useState<number | null>(null);
     const [status, setStatus] = useState<SyncStatus>(user ? 'syncing' : 'local');
-    const inputs = useRef({ user, novels, fetcher });
-    useEffect(() => { inputs.current = { user, novels, fetcher }; });
+    const inputs = useRef({ user, novels });
+    useEffect(() => { inputs.current = { user, novels }; });
     const userId = user?.id;
     const syncRequests = useRef(new Map<string, Promise<void>>());
 
     const syncNovel = useCallback(async (novel: Novel, keepalive = false) => {
         const activeUser = user;
-        const { fetcher: fetch } = inputs.current;
         if (inputs.current.user?.id !== activeUser?.id) return;
         if (!activeUser) return;
         const local = getReadingProgress(activeUser.username, novel);
@@ -27,7 +26,7 @@ export function useReadingSync(user: User | null, novels: Novel[], api: string, 
         const task = (async () => {
         setStatus('syncing');
         try {
-            const response = await fetch(`${api}/reader/progress/${novel.id}`, { method: 'PUT',
+            const response = await fetchWithAuth(`${API_BASE}/reader/progress/${novel.id}`, { method: 'PUT',
                 body: JSON.stringify(local), keepalive });
             if (!response.ok) throw new Error('Sync failed');
             const remote = await response.json();
@@ -42,10 +41,10 @@ export function useReadingSync(user: User | null, novels: Novel[], api: string, 
         })();
         syncRequests.current.set(key, task);
         try { await task; } finally { syncRequests.current.delete(key); }
-    }, [api, userId]);
+    }, [userId]);
 
     const refresh = useCallback(async () => {
-        const { user: activeUser, novels: available, fetcher: fetch } = inputs.current;
+        const { user: activeUser, novels: available } = inputs.current;
         if (!activeUser) { setStatus('local'); return; }
         if (!available.length) return;
         if (!navigator.onLine) { setStatus('offline'); setInitializedFor(activeUser.id); return; }
@@ -53,7 +52,7 @@ export function useReadingSync(user: User | null, novels: Novel[], api: string, 
             for (const novel of available) {
                 if (getReadingProgress(activeUser.username, novel)?.pending) await syncNovel(novel);
             }
-            const response = await fetch(`${api}/reader/progress`);
+            const response = await fetchWithAuth(`${API_BASE}/reader/progress`);
             if (!response.ok) throw new Error('Sync failed');
             const progress: ReadingProgress[] = await response.json();
             if (inputs.current.user?.id !== activeUser.id) return;
@@ -73,7 +72,7 @@ export function useReadingSync(user: User | null, novels: Novel[], api: string, 
             setStatus(available.some(n => getReadingProgress(activeUser.username, n)?.pending) ? 'error' : 'synced'); setRevision(r => r + 1);
         } catch { if (inputs.current.user?.id === activeUser.id) setStatus(navigator.onLine ? 'error' : 'offline'); }
         finally { if (inputs.current.user?.id === activeUser.id) setInitializedFor(activeUser.id); }
-    }, [api, syncNovel]);
+    }, [syncNovel]);
 
     const savePosition = useCallback((novel: Novel, position: Pick<ReadingProgress, 'chapterId' | 'chapterIndex' | 'scrollRatio' | 'paragraphIndex' | 'paragraphOffset'>) => {
         const username = user?.username;
@@ -113,5 +112,7 @@ export function useReadingSync(user: User | null, novels: Novel[], api: string, 
     }, [refresh]);
     const availableIds = novels.map(novel => novel.id).sort((a, b) => a - b).join(',');
     useEffect(() => { void refresh(); }, [userId, availableIds, refresh]);
-    return { revision, status, refresh, savePosition, syncNovel, markCompleted, initialized: !user || initializedFor === user.id };
+    const initialized = !user || initializedFor === user.id;
+    return useMemo(() => ({ revision, status, refresh, savePosition, syncNovel, markCompleted, initialized }),
+        [revision, status, refresh, savePosition, syncNovel, markCompleted, initialized]);
 }

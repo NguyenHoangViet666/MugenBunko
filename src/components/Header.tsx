@@ -1,61 +1,47 @@
-import React, { useEffect, useMemo, useRef } from 'react';
-import { calculateUserLevel } from '../utils/levelHelper';
-import { User, Novel } from '../types';
-import { Icons } from './Icons';
-import BunkoCover from './BunkoCover';
-import { authHref } from '../utils/authNavigation';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { FormEvent } from 'react';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
+import { api, errorMessage } from '../api/client';
+import { authPath, paths } from '../app/paths';
+import { useFeedback } from '../state/feedback';
+import { themeNames, usePreferences } from '../state/preferences';
+import { useReading } from '../state/reading';
+import { useSession } from '../state/session';
 import { getLastReading } from '../utils/lastReading';
+import { calculateUserLevel } from '../utils/levelHelper';
+import { Avatar } from './Avatar';
+import BunkoCover from './BunkoCover';
+import { Icons } from './Icons';
 
-interface HeaderProps {
-    currentUser: User | null;
-    novels: Novel[];
-    progressRevision: number;
-    categoryDrawerOpen: boolean;
-    currentView: string;
-    setCurrentView: (view: string) => void;
-    setActiveNovelId?: (id: number | null) => void;
-    searchQuery: string;
-    setSearchQuery: (query: string) => void;
-    notifDropdownOpen: boolean;
-    setNotifDropdownOpen: (open: boolean) => void;
-    markAllNotificationsRead: () => void;
-    burgerOpen?: boolean;
-    setBurgerOpen?: (open: boolean) => void;
-    logoutUser: () => void;
-    updateUserInDatabase: (user: User) => void;
-    DB_KEYS: { session: string; [key: string]: string };
-    setCurrentUser: (user: User | null) => void;
-    setCategoryDrawerOpen: (open: boolean) => void;
-    theme: string;
-    handleThemeChange: (theme: string) => void;
-}
-
-export default function Header({
-    currentUser,
-    novels,
-    progressRevision,
-    categoryDrawerOpen,
-    currentView,
-    setCurrentView,
-    setActiveNovelId,
-    searchQuery,
-    setSearchQuery,
-    notifDropdownOpen,
-    setNotifDropdownOpen,
-    markAllNotificationsRead,
-    logoutUser,
-    updateUserInDatabase,
-    DB_KEYS,
-    setCurrentUser,
-    setCategoryDrawerOpen,
-    theme,
-    handleThemeChange
-}: HeaderProps) {
+export default function Header({ menuOpen, onOpenMenu }: { menuOpen: boolean; onOpenMenu: () => void }) {
+    const navigate = useNavigate();
+    const location = useLocation();
+    const [params, setParams] = useSearchParams();
+    const { user: currentUser, updateUser, logout } = useSession();
+    const { theme, cycleTheme } = usePreferences();
+    const { showToast } = useFeedback();
+    const { novels, sync } = useReading();
+    const [notificationsOpen, setNotificationsOpen] = useState(false);
+    // Ở trang Khám phá, ô tìm kiếm và địa chỉ luôn khớp nhau; ở trang khác chỉ tìm khi bấm Enter.
+    const exploring = location.pathname === paths.explore();
+    const [searchText, setSearchText] = useState('');
+    const query = exploring ? params.get('q') || '' : null;
+    useEffect(() => { if (query !== null) setSearchText(query); }, [query]);
+    const search = (text: string) => {
+        setSearchText(text);
+        if (!exploring) return;
+        setParams(current => {
+            const next = new URLSearchParams(current);
+            if (text) next.set('q', text); else next.delete('q');
+            next.delete('page');
+            return next;
+        }, { replace: true });
+    };
     const searchRef = useRef<HTMLInputElement>(null);
-    const lastReading = useMemo(() => getLastReading(novels, currentUser?.username), [novels, currentUser?.username, progressRevision]);
+    const lastReading = useMemo(() => getLastReading(novels, currentUser?.username), [novels, currentUser?.username, sync.revision]);
     useEffect(() => {
         const onKey = (event: KeyboardEvent) => {
-            if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'k' || categoryDrawerOpen) return;
+            if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'k' || menuOpen) return;
             const target = event.target instanceof HTMLElement ? event.target : null;
             if (target?.closest('[contenteditable="true"], textarea, [role="dialog"]') ||
                 (target?.closest('input') && target !== searchRef.current)) return;
@@ -63,149 +49,108 @@ export default function Header({
         };
         window.addEventListener('keydown', onKey);
         return () => window.removeEventListener('keydown', onKey);
-    }, [categoryDrawerOpen]);
-    const handleSearchSubmit = (e: React.FormEvent) => {
-        if (e) e.preventDefault();
-        setCurrentView('explore');
-        if (setActiveNovelId) setActiveNovelId(null);
+    }, [menuOpen]);
+    useEffect(() => {
+        if (!notificationsOpen) return;
+        const onPointer = (event: MouseEvent) => {
+            if (!(event.target as HTMLElement).closest('.notif-bell-container')) setNotificationsOpen(false);
+        };
+        const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setNotificationsOpen(false); };
+        document.addEventListener('mousedown', onPointer);
+        document.addEventListener('keydown', onKey);
+        return () => { document.removeEventListener('mousedown', onPointer); document.removeEventListener('keydown', onKey); };
+    }, [notificationsOpen]);
+    const submitSearch = (event: FormEvent) => {
+        event.preventDefault();
+        if (!exploring) void navigate(paths.explore({ q: searchText }));
     };
-
-    const cycleTheme = () => {
-        if (theme === 'washi') handleThemeChange('charcoal');
-        else if (theme === 'charcoal') handleThemeChange('sepia');
-        else handleThemeChange('washi');
+    const readAll = async () => {
+        if (!currentUser) return;
+        try {
+            await api('/auth/notifications/read-all', { method: 'POST', body: {} });
+            updateUser({ ...currentUser, notifications: currentUser.notifications.map(item => ({ ...item, read: true })) });
+            showToast('Đã đánh dấu đọc tất cả thông báo.');
+        } catch (error) { showToast(errorMessage(error)); }
     };
+    const unread = currentUser?.notifications.filter(item => !item.read).length || 0;
+    const here = location.pathname + location.search;
+    const level = currentUser && calculateUserLevel(currentUser.xp);
 
     return (
         <header className={`app-header${lastReading ? ' has-resume' : ''}`}>
              <div className="header-container">
                 <div className="header-left">
-                    <button className="category-burger-btn" onClick={() => setCategoryDrawerOpen(true)} title="Menu điều hướng" aria-label="Mở menu điều hướng" aria-expanded={categoryDrawerOpen} aria-controls="site-navigation-drawer">
-                        <svg viewBox="0 0 24 24" width="22" height="22" style={{display:'block', fill:'var(--text-main)'}}>
-                            <path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/>
-                        </svg>
+                    <button type="button" className="icon-btn category-burger-btn" onClick={onOpenMenu} title="Menu điều hướng" aria-label="Mở menu điều hướng" aria-expanded={menuOpen} aria-controls="site-navigation-drawer">
+                        <Icons.Menu size={22} />
                     </button>
                     
-                    <a className="header-logo" href="#/" aria-label="MugenBunko — Trang chủ">
+                    <Link className="header-logo" to={paths.home} aria-label="MugenBunko, trang chủ">
                         <span className="kanji">無限文庫</span>
-                        <span className="alphabet">MUGENBUNKO</span>
-                    </a>
+                        <span className="alphabet">MugenBunko</span>
+                    </Link>
                 </div>
                 
                 <div className="header-search">
-                    <form className="search-box" role="search" aria-label="Tìm trong thư viện" onSubmit={handleSearchSubmit}>
-                        <button type="submit" aria-label="Tìm kiếm" style={{background:'none', border:'none', padding:0, cursor:'pointer', display:'flex', alignItems:'center'}}>
-                            <svg className="icon-search" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-                        </button>
-                        <input 
-                            ref={searchRef}
-                            type="text" 
-                            aria-label="Tìm truyện, tác giả hoặc thẻ"
-                            placeholder="Hôm nay bạn muốn đọc câu chuyện nào?"
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                        />
-                        {searchQuery && <button type="button" className="header-search-clear" aria-label="Xóa nội dung tìm kiếm" onClick={() => { setSearchQuery(''); searchRef.current?.focus(); }}>×</button>}
+                    <form className="search-box" role="search" aria-label="Tìm trong thư viện" onSubmit={submitSearch}>
+                        <button type="submit" aria-label="Tìm kiếm"><Icons.Search size={17} /></button>
+                        <input ref={searchRef} type="text" aria-label="Tìm truyện, tác giả hoặc thẻ" placeholder="Tìm truyện, tác giả, thẻ" value={searchText} onChange={event => search(event.target.value)} />
+                        {searchText && <button type="button" className="header-search-clear" aria-label="Xóa nội dung tìm kiếm" onClick={() => { search(''); searchRef.current?.focus(); }}><Icons.X size={16} /></button>}
                         <kbd className="header-search-shortcut" aria-hidden="true">{navigator.platform.includes('Mac') ? '⌘ K' : 'Ctrl K'}</kbd>
                     </form>
                 </div>
 
-                {lastReading && <a className="header-resume" href={`#/novel/${lastReading.novel.id}/reader/${lastReading.chapterIndex}`}
-                    aria-label={`Đọc tiếp ${lastReading.novel.title}, ${lastReading.chapter.title}`} title={`${lastReading.novel.title} · ${lastReading.chapter.title}`}>
+                {lastReading && <Link className="header-resume" to={paths.reader(lastReading.novel.id, lastReading.chapterIndex)}
+                    aria-label={`Đọc tiếp ${lastReading.novel.title}, ${lastReading.chapter.title}`} title={lastReading.chapter.title}>
                     <BunkoCover novel={lastReading.novel} alt="" />
-                    <span className="header-resume-copy"><small>Đọc tiếp<span> · Ch.{lastReading.chapterIndex + 1}</span></small><strong>{lastReading.novel.title}</strong></span>
-                    <span className="header-resume-arrow" aria-hidden="true">→</span>
-                </a>}
+                    <span className="header-resume-copy"><small>Đọc tiếp<span> chương {lastReading.chapterIndex + 1}</span></small><strong>{lastReading.novel.title}</strong></span>
+                </Link>}
 
                 <div className="header-actions">
-                    <button 
-                        className="icon-btn theme-toggle-btn" 
-                        aria-label="Đổi giao diện"
-                        onClick={cycleTheme} 
-                        title={`Giao diện: ${theme === 'washi' ? 'Sáng (Washi)' : (theme === 'charcoal' ? 'Tối (Charcoal)' : 'Cổ điển (Sepia)')} - Bấm để chuyển đổi`} 
-                        style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-                    >
-                        {theme === 'washi' && (
-                            <svg viewBox="0 0 24 24" style={{ width: '20px', height: '20px', fill: 'var(--text-main)' }}>
-                                <path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58a.996.996 0 0 0-1.41 0 .996.996 0 0 0 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37a.996.996 0 0 0-1.41 0 .996.996 0 0 0 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41l-1.06-1.06zm-12.37 1.06a.996.996 0 0 0 0-1.41.996.996 0 0 0-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zm13.43-13.43a.996.996 0 0 0 0-1.41.996.996 0 0 0-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z" />
-                            </svg>
-                        )}
-                        {theme === 'charcoal' && (
-                            <svg viewBox="0 0 24 24" style={{ width: '20px', height: '20px', fill: 'var(--text-main)' }}>
-                                <path d="M12.1 22c-5.2 0-9.5-4.2-9.5-9.5 0-4.1 2.7-7.7 6.6-8.9.5-.2 1.1.1 1.2.7s-.1 1.1-.7 1.2c-2.9.9-4.8 3.5-4.8 6.6 0 3.8 3.1 6.9 6.9 6.9 2.5 0 4.8-1.4 6-3.6.3-.5.9-.7 1.4-.4s.7.9.4 1.4c-1.6 3.1-4.9 5.1-8.5 5.1-.3 0-.6 0-.7-.1z" />
-                            </svg>
-                        )}
-                        {theme === 'sepia' && (
-                            <svg viewBox="0 0 24 24" style={{ width: '20px', height: '20px', fill: 'var(--text-main)' }}>
-                                <path d="M21 5c-1.11-.9-2.45-1.5-4-1.5-2.3 0-5 1.7-5 1.7S9.3 3.5 7 3.5c-1.55 0-2.89.6-4 1.5v14.65c0 .22.18.35.38.35.13 0 .25-.06.35-.13C4.81 18.8 6.1 18.5 7 18.5c2.3 0 5 1.7 5 1.7s2.7-1.7 5-1.7c.95 0 2.24.3 3.3.87.1.06.2.13.33.13.2 0 .37-.13.37-.35V5zm-9 13.5c-1.67-1.11-3.79-1.5-5-1.5-1.4 0-2.97.3-4 .8V6.13c1.03-.5 2.6-.63 4-.63 1.21 0 3.33.39 5 1.5v11.5z" />
-                            </svg>
-                        )}
+                    <button type="button" className="icon-btn theme-toggle-btn" aria-label="Đổi giao diện" title={`Giao diện: ${themeNames[theme]}. Bấm để đổi`} onClick={cycleTheme}>
+                        {theme === 'washi' ? <Icons.Sun size={20} /> : theme === 'sepia' ? <Icons.Book size={20} /> : <Icons.Moon size={20} />}
                     </button>
                     {currentUser ? (
                         <>
-                            <a className="user-level-badge" href="#/profile" title="Xem trang cá nhân" aria-label="Xem trang cá nhân">
-                                <div className={`avatar-frame level-${calculateUserLevel(currentUser.xp).className}`}>
-                                    <img src={currentUser.avatarSeed && (currentUser.avatarSeed.startsWith('http') || currentUser.avatarSeed.startsWith('/uploads') || currentUser.avatarSeed.startsWith('data:')) ? currentUser.avatarSeed : `https://api.dicebear.com/7.x/adventurer/svg?seed=${currentUser.avatarSeed || 'Default'}`} alt="Avatar" className="avatar-img" />
+                            <Link className="user-level-badge" to={paths.profile} title="Xem trang cá nhân" aria-label="Xem trang cá nhân">
+                                <div className={`avatar-frame level-${level!.className}`}>
+                                    <Avatar seed={currentUser.avatarSeed} name={currentUser.displayname} size={34} />
                                 </div>
                                 <div className="level-tooltip">
-                                    <p className="tooltip-title"><span>{currentUser.displayname}</span></p>
-                                    <p className="tooltip-title" style={{fontSize:'0.75rem', marginTop:'2px', fontWeight:'normal'}}>
-                                        Cấp bậc: {calculateUserLevel(currentUser.xp).tierName}
-                                    </p>
-                                    <p className="tooltip-xp">
-                                        EXP: {calculateUserLevel(currentUser.xp).currentXpInTier} / {calculateUserLevel(currentUser.xp).nextTierXpNeeded > 0 ? calculateUserLevel(currentUser.xp).nextTierXpNeeded : 'Max'}
-                                    </p>
+                                    <strong>{currentUser.displayname}</strong>
+                                    <span>Cấp bậc: {level!.tierName}</span>
+                                    <span>{level!.nextTierXpNeeded > 0 ? `${level!.currentXpInTier} / ${level!.nextTierXpNeeded} XP` : 'Đã ở cấp cao nhất'}</span>
                                 </div>
-                            </a>
+                            </Link>
 
                             <div className="notif-bell-container">
-                                <button className="icon-btn" aria-label="Thông báo" aria-expanded={notifDropdownOpen} aria-controls="header-notifications" onClick={() => setNotifDropdownOpen(!notifDropdownOpen)}>
-                                    <svg className="icon-bell" viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 4.36 6 6.92 6 10v5l-2 2v1h16v-1l-2-2z"/></svg>
-                                    {currentUser.notifications && currentUser.notifications.filter(n => !n.read).length > 0 && (
-                                        <span className="badge">{currentUser.notifications.filter(n => !n.read).length}</span>
-                                    )}
+                                <button type="button" className="icon-btn" aria-label={unread ? `Thông báo, ${unread} chưa đọc` : 'Thông báo'} aria-expanded={notificationsOpen} aria-controls="header-notifications" onClick={() => setNotificationsOpen(open => !open)}>
+                                    <Icons.Bell size={20} />
+                                    {unread > 0 && <span className="badge">{unread}</span>}
                                 </button>
-                                {notifDropdownOpen && (
+                                {notificationsOpen && (
                                     <div className="dropdown-menu" id="header-notifications">
                                         <div className="dropdown-header">
                                             <h3>Thông báo mới</h3>
-                                            <button className="text-link-btn" onClick={markAllNotificationsRead}>Đọc tất cả</button>
+                                            <button type="button" className="text-link-btn" disabled={!unread} onClick={() => void readAll()}>Đọc tất cả</button>
                                         </div>
-                                        <ul className="notif-list">
-                                            {currentUser.notifications && currentUser.notifications.length > 0 ? (
-                                                currentUser.notifications.map(n => (
-                                                    <li 
-                                                        key={n.id} 
-                                                        className={`notif-item ${n.read ? 'read' : 'unread'}`}
-                                                        onClick={() => {
-                                                            const updated = { ...currentUser };
-                                                            const target = updated.notifications.find(item => item.id === n.id);
-                                                            if (target) target.read = true;
-                                                            setCurrentUser(updated);
-                                                            localStorage.setItem(DB_KEYS.session, JSON.stringify(updated));
-                                                            updateUserInDatabase(updated);
-                                                        }}
-                                                    >
-                                                        <div className="notif-text">{n.text}</div>
-                                                        <span className="notif-time">{n.date}</span>
-                                                    </li>
-                                                ))
-                                            ) : (
-                                                <li style={{fontSize:'0.75rem', color:'var(--text-muted)', textAlign:'center', padding:'12px 0'}}>Không có thông báo mới</li>
-                                            )}
-                                        </ul>
+                                        {currentUser.notifications.length ? <ul className="notif-list">
+                                            {currentUser.notifications.map(item => <li key={item.id} className={`notif-item ${item.read ? 'read' : 'unread'}`}>
+                                                <div className="notif-text">{item.text}</div>
+                                                <span className="notif-time">{item.date}</span>
+                                            </li>)}
+                                        </ul> : <p className="notif-empty">Chưa có thông báo nào.</p>}
                                     </div>
                                 )}
                             </div>
 
-                            <button className="icon-btn" onClick={logoutUser} title="Đăng xuất" aria-label="Đăng xuất">
-                                <svg viewBox="0 0 24 24" style={{width:'20px', height:'20px', fill:'var(--text-main)'}}><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
+                            <button type="button" className="icon-btn" onClick={() => void logout()} title="Đăng xuất" aria-label="Đăng xuất">
+                                <Icons.LogOut size={20} />
                             </button>
                         </>
                     ) : (
                         <div className="guest-buttons-wrapper">
-                            <a className="text-link-btn" href={authHref('register', window.location.hash)}>Đăng ký</a>
-                            <a className="outline-btn small" href={authHref('login', window.location.hash)}>Đăng nhập</a>
+                            <Link className="text-link-btn" to={authPath('register', here)}>Đăng ký</Link>
+                            <Link className="outline-btn small" to={authPath('login', here)}>Đăng nhập</Link>
                         </div>
                     )}
                 </div>

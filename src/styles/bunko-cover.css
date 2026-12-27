@@ -216,9 +216,3 @@
     .collection-art-shelf .bunko-cover { transition: none; }
     .collection-select-button:hover .collection-art-shelf .bunko-cover { transform: none; }
 }
-
-/* Bìa sinh đã ghi trạng thái và số chương trên obi: ẩn các nhãn phủ bị trùng */
-:is(.novel-cover-wrapper-v2, .novel-cover-wrapper):has(.bunko-cover) :is(.novel-badges-overlay, .novel-badge-chapters, .novel-card-badges-container),
-div:has(> .bunko-cover) > .novel-badge-status {
-    display: none;
-}

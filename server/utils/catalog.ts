@@ -70,6 +70,12 @@ export async function readCatalog(query: CatalogQuery) {
     return query.random ? load() : cachedRead('catalog:' + JSON.stringify(query), load);
 }
 
+/** Truyện quản trị viên ghim lên đầu trang chủ. */
+export async function featuredNovelId(): Promise<number | null> {
+    const rows = await db.query<any[]>("SELECT value FROM site_settings WHERE name='featured_novel'");
+    return Number(rows[0]?.value) || null;
+}
+
 export async function readHome(query: CatalogQuery) {
     const make = (overrides: Partial<CatalogQuery>) => readCatalog({ ...query, page: 1, limit: 10, random: false, ...overrides });
     const [featured, trending, newest, rated, completed, oneshots, stats, genres, recent] = await Promise.all([
@@ -87,8 +93,13 @@ export async function readHome(query: CatalogQuery) {
             FROM chapters c JOIN novels n ON n.id=c.novel_id WHERE c.status='published' AND n.status<>'suspended'
             AND NOT EXISTS(SELECT 1 FROM chapters newer WHERE newer.novel_id=c.novel_id AND newer.status='published' AND newer.id>c.id) ORDER BY c.id DESC LIMIT 6`)),
     ]);
-    const rankings = await Promise.all(['reads', 'rating', 'bookmarks'].map(sort => make({ q: '', genre: '', tags: [], type: 'all', status: 'all', ids: [], limit: 5, sort })));
-    const recentNovels = recent.length ? await make({ ids: recent.map(chapter => Number(chapter.novel_id)), q: '', genre: '', tags: [], type: 'all', status: 'all' }) : { novels: [] };
-    const novels = [...new Map([...featured.novels, ...trending.novels, ...newest.novels, ...rated.novels, ...completed.novels, ...oneshots.novels, ...recentNovels.novels, ...rankings.flatMap(group => group.novels)].map(novel => [novel.id, novel])).values()];
-    return { novels, rankings: Object.fromEntries(['reads', 'stars', 'bookmarks'].map((name, index) => [name, rankings[index].novels.map(novel => novel.id)])), featured: featured.novels.map(novel => novel.id), sections: { trending: trending.novels.map(novel => novel.id), newest: newest.novels.map(novel => novel.id), 'top-rated': rated.novels.map(novel => novel.id), completed: completed.novels.map(novel => novel.id), oneshot: oneshots.novels.map(novel => novel.id) }, stats, genres, recent };
+    const everything = { q: '', genre: '', tags: [], type: 'all', status: 'all' };
+    const pinnedId = await featuredNovelId();
+    // Truyện được ghim đứng đầu; nếu đã bị gỡ thì trang chủ tự quay về danh sách đọc nhiều.
+    const pinned = pinnedId ? (await make({ ...everything, ids: [pinnedId], limit: 1 })).novels : [];
+    const showcase = [...pinned, ...featured.novels.filter(novel => novel.id !== pinnedId)].slice(0, 5);
+    const rankings = await Promise.all(['reads', 'rating', 'bookmarks'].map(sort => make({ ...everything, ids: [], limit: 5, sort })));
+    const recentNovels = recent.length ? await make({ ...everything, ids: recent.map(chapter => Number(chapter.novel_id)) }) : { novels: [] };
+    const novels = [...new Map([...showcase, ...trending.novels, ...newest.novels, ...rated.novels, ...completed.novels, ...oneshots.novels, ...recentNovels.novels, ...rankings.flatMap(group => group.novels)].map(novel => [novel.id, novel])).values()];
+    return { novels, rankings: Object.fromEntries(['reads', 'stars', 'bookmarks'].map((name, index) => [name, rankings[index].novels.map(novel => novel.id)])), featured: showcase.map(novel => novel.id), sections: { trending: trending.novels.map(novel => novel.id), newest: newest.novels.map(novel => novel.id), 'top-rated': rated.novels.map(novel => novel.id), completed: completed.novels.map(novel => novel.id), oneshot: oneshots.novels.map(novel => novel.id) }, stats, genres, recent };
 }
