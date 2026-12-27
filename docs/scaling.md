@@ -46,13 +46,13 @@ Bài tải hỗn hợp riêng dùng 100 tác phẩm nhỏ, các lượt đọc c
 Cần MySQL và thông tin trong server/.env có quyền tạo/xóa database thử nghiệm. Fixture tạo database tên ngẫu nhiên mugenbunko_test_*, không dùng dữ liệu ứng dụng và không gửi email thật.
 
 ~~~powershell
-npm run test:scalability
-npm run test:scalability:browser
+npm run test:server
+npm run test:browser -- scalability
 npm run benchmark:backend -- after-scale
 npm run test:load:local
 ~~~
 
-Browser smoke dùng Edge headless trên Windows; đặt UPGRADE_BROWSER_PATH nếu trình duyệt ở vị trí khác. Bộ smoke kiểm tra phân trang, lọc toàn kho, chi tiết, chat không polling, lưu bản nháp khi gửi lỗi, hồ sơ và bộ sưu tập. Có thể chỉnh LOAD_CONCURRENCY=10,50,100 và LOAD_SECONDS=10; runner local chỉ gọi HTTP server/database riêng của nó, giới hạn tối đa 200 luồng/60 giây mỗi mức.
+Bài trình duyệt dùng Edge, Chrome hoặc Chromium có sẵn; đặt UPGRADE_BROWSER_PATH nếu trình duyệt ở vị trí khác. Bộ smoke kiểm tra phân trang, lọc toàn kho, chi tiết, chat không polling, lưu bản nháp khi gửi lỗi, hồ sơ và bộ sưu tập. Có thể chỉnh LOAD_CONCURRENCY=10,50,100 và LOAD_SECONDS=10; runner local chỉ gọi HTTP server/database riêng của nó, giới hạn tối đa 200 luồng/60 giây mỗi mức.
 
 ## Chạy nhiều API
 

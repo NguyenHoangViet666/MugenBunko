@@ -1,3 +1,19 @@
+/* Trang đọc: chữ và khoảng thở là chính, thanh công cụ tự lui khi cuộn. */
+.reader-toolbar.hidden { transform: translateY(-100%); }
+.reader-content-body { color: var(--text-content); line-height: 2; }
+.reader-content-body p { margin-bottom: 24px; text-indent: 1.5em; }
+.reader-scroll-progress-line-track { position: sticky; top: 50px; left: 0; z-index: 159; width: 100%; height: 3px; }
+.reader-scroll-progress-line-fill { height: 100%; background: var(--text-main); transition: width .1s ease-out; }
+.reader-footer-nav { display: flex; justify-content: space-between; margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--border-color); }
+.reader-toc-drawer { position: fixed; top: 0; left: 0; z-index: 1200; display: flex; flex-direction: column; width: 300px; height: 100vh; border-right: 1px solid var(--border-color); background: var(--bg-card); }
+.reader-toc-novel-title { overflow: hidden; color: var(--text-muted); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.reader-toc-body { flex-grow: 1; overflow-y: auto; }
+.reader-toc-chapter-item { color: var(--text-content); }
+.theme-dot { border: 1px solid; border-radius: 50%; }
+.theme-dot-washi { border-color: #cfc7b8; background: #faf8f5; }
+.theme-dot-sepia { border-color: #c4b083; background: #efe5cc; }
+.theme-dot-charcoal { border-color: #55555e; background: #121214; }
+
 :root:has(.reader-page) {
     scrollbar-gutter: stable;
 }
@@ -27,6 +43,7 @@
     position: relative;
     display: grid;
     grid-template-columns: 1fr minmax(0, 1fr) 1fr;
+    align-items: center;
     gap: 24px;
     height: 64px;
     padding: 0 32px;
@@ -154,18 +171,6 @@
 
 .reader-page .reader-content-body p {
     text-indent: 0;
-}
-
-.reader-page .reader-content-body.reader-spacing-compact p {
-    margin-bottom: .85em;
-}
-
-.reader-page .reader-content-body.reader-spacing-normal p {
-    margin-bottom: 1.4em;
-}
-
-.reader-page .reader-content-body.reader-spacing-relaxed p {
-    margin-bottom: 1.8em;
 }
 
 .reader-page .reader-content-body img {

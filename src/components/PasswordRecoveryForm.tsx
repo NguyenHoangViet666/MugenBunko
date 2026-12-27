@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { authHref } from '../utils/authNavigation';
+import { Link } from 'react-router';
+import { authPath } from '../app/paths';
+import type { ResetPasswordFields } from '../state/session';
 import { passwordError } from '../utils/passwordPolicy';
 import NewPasswordFields from './NewPasswordFields';
 
-export interface ResetPasswordFields { email: string; otp: string; newPassword: string }
 export interface PasswordRecoveryProps {
     returnTo: string;
     requestPasswordReset: (email: string) => Promise<{ message: string; devOtp?: string }>;
@@ -56,7 +57,7 @@ export default function PasswordRecoveryForm({ returnTo, requestPasswordReset, r
     };
     if (complete) return <div className="auth-success" ref={successRef} tabIndex={-1} role="status">
         <h2>Đã đặt lại mật khẩu</h2><p>Các phiên đăng nhập cũ đã hết hiệu lực. Đăng nhập bằng mật khẩu mới để trở lại trang bạn đang xem.</p>
-        <a className="primary-btn auth-submit" href={authHref('login', returnTo)}>Đăng nhập lại <span aria-hidden="true">→</span></a>
+        <Link className="primary-btn auth-submit" to={authPath('login', returnTo)}>Đăng nhập lại <span aria-hidden="true">→</span></Link>
     </div>;
     return <>
         <p className="auth-recovery-step">Bước {requested ? '2 / 2 · Tạo mật khẩu mới' : '1 / 2 · Xác nhận email'}</p>

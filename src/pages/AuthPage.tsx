@@ -1,23 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router';
 import type { FormEvent } from 'react';
 import { Icons } from '../components/Icons';
-import { authHref } from '../utils/authNavigation';
-import type { AuthMode } from '../utils/authNavigation';
+import { authPath, paths } from '../app/paths';
+import type { AuthMode } from '../app/paths';
+import { releaseStartup } from '../startup';
+import { themeNames, usePreferences } from '../state/preferences';
+import { useSession } from '../state/session';
+import type { LoginFields, RegisterFields } from '../state/session';
 import PasswordRecoveryForm from '../components/PasswordRecoveryForm';
-import type { PasswordRecoveryProps } from '../components/PasswordRecoveryForm';
 import '../styles/auth.css';
 
-export interface LoginFields { username: string; password: string }
-export interface RegisterFields extends LoginFields { displayname: string; email: string; otp: string }
-interface Props {
-    mode: AuthMode; returnTo: string; theme: string; onThemeChange: (theme: string) => void;
-    onLogin: (fields: LoginFields) => Promise<void>; onRegister: (fields: RegisterFields) => Promise<void>;
-    sendRegistrationOtp: (email: string) => Promise<string | undefined>;
-    requestPasswordReset: PasswordRecoveryProps['requestPasswordReset']; resetPassword: PasswordRecoveryProps['resetPassword'];
-    notice?: string;
-}
-
-export default function AuthPage({ mode, returnTo, theme, onThemeChange, onLogin, onRegister, sendRegistrationOtp, requestPasswordReset, resetPassword, notice }: Props) {
+export default function AuthPage({ mode, returnTo }: { mode: AuthMode; returnTo: string }) {
+    const { login: onLogin, register: onRegister, sendRegistrationOtp, requestPasswordReset, resetPassword, authNotice: notice } = useSession();
+    const { theme, cycleTheme } = usePreferences();
     const register = mode === 'register';
     const recovery = mode === 'forgot-password';
     const [login, setLogin] = useState<LoginFields>({ username: '', password: '' });
@@ -49,6 +45,7 @@ export default function AuthPage({ mode, returnTo, theme, onThemeChange, onLogin
         window.scrollTo({ top: 0, behavior: 'instant' });
         return () => { document.title = previousTitle; };
     }, [mode]);
+    useEffect(releaseStartup, []);
     useEffect(() => { if (error) errorRef.current?.focus(); }, [error]);
     useEffect(() => {
         if (!resendAt) { setSeconds(0); return; }
@@ -88,23 +85,23 @@ export default function AuthPage({ mode, returnTo, theme, onThemeChange, onLogin
         onClick={() => setShowPassword(value => !value)}>{showPassword ? 'Ẩn' : 'Hiện'}</button>;
 
     return <div className={`auth-page auth-${mode}`}>
-        <header className="auth-header"><a href="#/" className="auth-logo" aria-label="MugenBunko — Trang chủ"><span lang="ja">無限文庫</span><small>MUGENBUNKO</small></a>
-            <nav aria-label="Điều hướng tài khoản"><button className="auth-theme-button" onClick={() => onThemeChange(theme === 'washi' ? 'charcoal' : theme === 'charcoal' ? 'sepia' : 'washi')}
-                aria-label={`Đổi giao diện, hiện tại ${theme === 'washi' ? 'Washi' : theme === 'charcoal' ? 'Charcoal' : 'Sepia'}`}><Icons.Book size={17} /><span>{theme === 'washi' ? 'Washi' : theme === 'charcoal' ? 'Charcoal' : 'Sepia'}</span></button>
-                <a className="auth-home-link" href="#/">← Về thư viện</a></nav></header>
+        <header className="auth-header"><Link to={paths.home} className="auth-logo" aria-label="MugenBunko — Trang chủ"><span lang="ja">無限文庫</span><small>MUGENBUNKO</small></Link>
+            <nav aria-label="Điều hướng tài khoản"><button className="auth-theme-button" onClick={cycleTheme}
+                aria-label={`Đổi giao diện, hiện tại ${themeNames[theme]}`}><Icons.Book size={17} /><span>{theme === 'washi' ? 'Washi' : theme === 'charcoal' ? 'Charcoal' : 'Sepia'}</span></button>
+                <Link className="auth-home-link" to={paths.home}>← Về thư viện</Link></nav></header>
         <main className="auth-layout">
-            <section className="auth-story" aria-labelledby="auth-story-title"><div className="auth-story-content"><span className="auth-eyebrow">THƯ VIỆN CỦA NHỮNG THẾ GIỚI</span>
+            <section className="auth-story" aria-labelledby="auth-story-title"><div className="auth-story-content">
                 <h2 id="auth-story-title">{register ? <>Câu chuyện mới,<br />bắt đầu cùng bạn.</> : <>Trở về trang sách.<br />Tiếp một giấc mơ.</>}</h2>
                 <p>{register ? 'Một góc nhỏ để tìm truyện yêu thích, lưu lại những trang đang đọc và chia sẻ câu chuyện của riêng mình.' : 'Những câu chuyện yêu thích, trang sách còn dang dở và một chỗ ngồi quen đang chờ bạn.'}</p>
                 <div className="auth-books" aria-hidden="true"><span className="auth-book book-one">物語<small>MUGEN</small></span><span className="auth-book book-two">夢<small>BUNKO</small></span><span className="auth-book book-three">春の記憶</span><span className="auth-book book-four">無限<small>STORIES</small></span><span className="auth-book book-five">旅</span></div>
                 <div className="auth-story-caption"><span aria-hidden="true">栞</span><p>Mỗi dấu trang là một lời hẹn<br />với thế giới bạn yêu thích.</p></div>
             </div><div className="auth-story-footer"><span>Đọc · Lưu giữ · Sáng tác</span><span lang="ja" aria-hidden="true">あなたの物語</span></div></section>
             <section className="auth-form-section" aria-labelledby="auth-title"><div className="auth-form-wrap">
-                <div className="auth-form-intro"><span className="auth-eyebrow">{recovery ? 'KHÔI PHỤC TÀI KHOẢN' : register ? 'MỞ MỘT TRANG MỚI' : 'CHÀO MỪNG TRỞ LẠI'}</span>
+                <div className="auth-form-intro">
                     <h1 ref={headingRef} tabIndex={-1} id="auth-title">{recovery ? 'Quên mật khẩu?' : register ? 'Tạo tài khoản' : 'Đăng nhập'}</h1>
                     <p>{recovery ? 'Nhận mã qua email đăng ký và tạo mật khẩu mới cho tài khoản của bạn.' : register ? 'Tham gia MugenBunko để giữ những câu chuyện ở gần hơn.' : 'Đăng nhập để tiếp tục hành trình đọc của bạn.'}</p></div>
-                <div className="auth-switch"><span>{recovery ? 'Đã nhớ mật khẩu?' : register ? 'Đã có tài khoản?' : 'Chưa có tài khoản?'}</span><a href={authHref(register || recovery ? 'login' : 'register', returnTo)}
-                    aria-disabled={busy || sending} onClick={event => { if (busy || sending) event.preventDefault(); }}>{register || recovery ? 'Đăng nhập' : 'Đăng ký ngay'} <span aria-hidden="true">↗</span></a></div>
+                <div className="auth-switch"><span>{recovery ? 'Đã nhớ mật khẩu?' : register ? 'Đã có tài khoản?' : 'Chưa có tài khoản?'}</span><Link to={authPath(register || recovery ? 'login' : 'register', returnTo)}
+                    aria-disabled={busy || sending} onClick={event => { if (busy || sending) event.preventDefault(); }}>{register || recovery ? 'Đăng nhập' : 'Đăng ký ngay'} <span aria-hidden="true">↗</span></Link></div>
                 {recovery ? <PasswordRecoveryForm returnTo={returnTo} requestPasswordReset={requestPasswordReset} onBusyChange={setBusy} resetPassword={async fields => {
                     await resetPassword(fields);
                     setLogin(previous => ({ ...previous, password: '' }));
@@ -134,14 +131,14 @@ export default function AuthPage({ mode, returnTo, theme, onThemeChange, onLogin
                                     onChange={event => setRegistration(current => ({ ...current, otp: event.target.value.replace(/\D/g, '') }))} placeholder="000000" aria-describedby="auth-otp-notice" />
                                     <button type="button" className="outline-btn" disabled={sending || seconds > 0 || !registration.email.trim()} onClick={() => void sendCode()}>{sending ? 'Đang gửi…' : seconds > 0 ? `Gửi lại sau ${seconds}s` : 'Gửi mã xác thực'}</button></div>
                                 <p id="auth-otp-notice" className="auth-field-hint" role="status">{otpNotice || 'Nhận mã tại email ở trên để hoàn tất đăng ký.'}</p></div></>}
-                        {!register && <div className="auth-forgot-link"><a href={authHref('forgot-password', returnTo)} aria-disabled={busy || sending}
-                            onClick={event => { if (busy || sending) event.preventDefault(); }}>Quên mật khẩu?</a></div>}
+                        {!register && <div className="auth-forgot-link"><Link to={authPath('forgot-password', returnTo)} aria-disabled={busy || sending}
+                            onClick={event => { if (busy || sending) event.preventDefault(); }}>Quên mật khẩu?</Link></div>}
                         <button type="submit" className="primary-btn auth-submit" disabled={busy || sending || (register && !/^\d{6}$/.test(registration.otp))}>{busy ? (register ? 'Đang tạo tài khoản…' : 'Đang đăng nhập…') : register ? 'Đăng ký tài khoản' : 'Đăng nhập'}<span aria-hidden="true">→</span></button>
                     </fieldset>
                 </form>
                 <p className="auth-after-form">{register ? 'Muốn viết truyện? Bạn có thể đăng ký quyền tác giả trong hồ sơ sau khi tạo tài khoản.' : 'Tủ sách và tiến độ đọc sẽ được đồng bộ khi bạn đăng nhập.'}</p>
                 </>}
-                <footer className="auth-form-footer"><span>© {new Date().getFullYear()} MugenBunko</span><a href="#/rules" target="_blank" rel="noopener noreferrer" aria-label="Quy định cộng đồng (mở tab mới)">Quy định cộng đồng ↗</a><a href="#/about">Về MugenBunko</a></footer>
+                <footer className="auth-form-footer"><span>© {new Date().getFullYear()} MugenBunko</span><Link to={paths.rules} target="_blank" rel="noopener noreferrer" aria-label="Quy định cộng đồng (mở tab mới)">Quy định cộng đồng ↗</Link><a href="#/about">Về MugenBunko</a></footer>
             </div></section>
         </main>
     </div>;

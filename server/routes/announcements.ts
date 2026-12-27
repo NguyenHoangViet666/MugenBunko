@@ -1,18 +1,21 @@
 import { Router, Request, Response } from 'express';
 import db from '../db.js';
 import { authenticateToken, AuthenticatedRequest } from '../middleware/auth.js';
-import { publicNovelSql } from '../utils/novelAccess.js';
+import { positiveId, publicNovelSql } from '../utils/novelAccess.js';
 
 const router = Router();
 
 // Get Announcements
 router.get('/', async (req: Request, res: Response) => {
+    const novelId = req.query.novelId === undefined ? null : positiveId(req.query.novelId);
+    if (novelId === null && req.query.novelId !== undefined) return res.status(400).json({ error: 'Tác phẩm không hợp lệ.' });
     try {
         const list = await db.query<any[]>(
-            `SELECT a.*, n.title as novelTitle, DATE_FORMAT(a.created_at, '%d/%m/%Y') as date 
+            `SELECT a.*, a.novel_id as novelId, n.title as novelTitle, DATE_FORMAT(a.created_at, '%d/%m/%Y') as date 
              FROM announcements a
              JOIN novels n ON a.novel_id = n.id
-             WHERE ${publicNovelSql} ORDER BY a.created_at DESC LIMIT 100`
+             WHERE ${publicNovelSql}${novelId ? ' AND a.novel_id = ?' : ''} ORDER BY a.created_at DESC, a.id DESC LIMIT 100`,
+            novelId ? [novelId] : []
         );
         res.json(list);
     } catch (err) {

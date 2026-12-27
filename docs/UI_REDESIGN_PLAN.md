@@ -144,8 +144,25 @@ Nên làm theo thứ tự này: token trước để các bước sau không ph�
   - Dưới 72px: chỉ còn ấn kanji và obi.
 - Trên bìa sinh, nhãn phủ cũ ("Đang ra", "Series", số chương) bị ẩn vì obi đã ghi các thông tin này.
 
+**GĐ 2 — xong (27/12/2026).**
+- Bỏ màn chặn điện thoại. Web chạy thẳng ở 320px trở lên, không trang nào cuộn ngang.
+- Menu, bảng thông báo, khung chat, Studio và trang quản trị có bố cục riêng cho màn hẹp.
+
+**GĐ 3 — xong (27/12/2026).**
+- Trang chủ mở bằng kệ đề cử: năm cuốn, một cuốn được kéo ra (`src/pages/home/HeroShelf.tsx`). Quản trị viên ghim cuốn đứng đầu cho mọi độc giả.
+- Kệ tự chuyển, dừng khi trỏ chuột, focus, cuộn khỏi màn hoặc bấm dừng. Người bật giảm chuyển động thì kệ đứng yên.
+
+**GĐ 4 — xong (27/12/2026).**
+- Trang truyện có bìa lớn, mục lục theo tập, đánh giá và bình luận đứng riêng từng khu. Khách bấm lưu được dẫn đi đăng nhập rồi quay lại đúng chỗ.
+
+**GĐ 5 — xong (27/12/2026).**
+- Mỗi trang có thư mục riêng trong `src/pages/` và file CSS riêng trong `src/styles/`. `index.css` cũ (9.793 dòng) đã bỏ.
+- Mỗi trang có đường dẫn thật (`/novel/1/reader/0`). Link kiểu `#/...` cũ vẫn mở đúng chỗ.
+
+**GĐ 6 — xong (27/12/2026).**
+- Hộp thoại chung giữ focus và đóng bằng Esc. Có trang 404. Mười hai bài kiểm tra trình duyệt chạy lại ở mỗi lần push.
+
 ## 5. Lưu ý
 
 - Nhánh này tách từ `codex/payment-integration`, nên mang theo các commit thanh toán, bản redesign Home ngày 09/11 và các file chưa commit (seed demo, sửa `Forum.tsx`). Khi mở PR vào `main` cần merge nhánh payment trước, hoặc rebase nhánh UI lên `main` và cherry-pick commit Home.
-- Các test browser hiện có kiểm DOM của header, hero và điều hướng. Giai đoạn 3 sẽ phải cập nhật `tests/browser-hero.mjs`.
 - `.claude/launch.json` chạy backend ở cổng 5055 và frontend ở 5180, vì cổng 5000 đang bị một tiến trình khác dùng.

@@ -9,7 +9,7 @@ const router = Router();
 
 router.get('/global/latest', async (_req, res: Response) => {
     try {
-        res.json(await db.query<any[]>(`SELECT r.*, u.displayname as username, u.avatar_seed as avatarSeed,
+        res.json(await db.query<any[]>(`SELECT r.*, u.username, u.displayname, u.avatar_seed as avatarSeed,
             n.title as novelTitle, n.id as novelId FROM reviews r JOIN users u ON r.user_id = u.id
             JOIN novels n ON r.novel_id = n.id WHERE ${publicNovelSql} ORDER BY r.created_at DESC, r.id DESC LIMIT 3`));
     } catch { res.status(503).json({ error: 'Không thể tải đánh giá mới nhất.' }); }
@@ -21,7 +21,7 @@ router.get('/:novelId', optionalAuthentication, async (req: AuthenticatedRequest
     res.set('Cache-Control', 'private, no-store');
     try {
         if (!await accessibleNovel(novelId, req.user)) return res.status(404).json({ error: 'Không tìm thấy tác phẩm.' });
-        res.json(await db.query<any[]>(`SELECT r.*, u.displayname as username, u.avatar_seed as avatarSeed,
+        res.json(await db.query<any[]>(`SELECT r.*, u.username, u.displayname, u.avatar_seed as avatarSeed,
             DATE_FORMAT(r.created_at, '%d/%m/%Y') as date FROM reviews r JOIN users u ON r.user_id = u.id
             WHERE r.novel_id = ? ORDER BY r.created_at DESC, r.id DESC`, [novelId]));
     } catch { res.status(503).json({ error: 'Không thể tải đánh giá.' }); }

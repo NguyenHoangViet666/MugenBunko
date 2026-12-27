@@ -1,13 +1,10 @@
 import { useState } from "react";
+import { Link } from "react-router";
+import { paths } from "../app/paths";
 import { Icons } from "../components/Icons";
 import AboutKanjiBackground from "../components/AboutKanjiBackground";
 import { useAboutMotion } from "../hooks/useAboutMotion";
 import "../styles/about.css";
-
-interface AboutProps {
-  setCurrentView: (view: string) => void;
-  openNovelDetail?: (id: number) => void;
-}
 
 const questions = [
   {
@@ -37,33 +34,27 @@ const questions = [
   },
 ];
 
-const paths = [
+const doors = [
   {
-    number: "01",
     icon: Icons.Compass,
     title: "Đi theo trí tò mò.",
     text: "Một thể loại quen. Một tác giả lạ. Hay một cái tên khiến bạn dừng lại. Tìm câu chuyện hợp gu theo cách của bạn.",
     action: "Khám phá truyện",
-    view: "explore",
-    label: "Dành cho người đọc",
+    to: paths.explore(),
   },
   {
-    number: "02",
     icon: Icons.Feather,
     title: "Viết nên một thế giới.",
     text: "Bắt đầu từ một ý tưởng nhỏ. Sắp xếp tác phẩm, viết từng chương và giữ những bản nháp trong không gian Studio.",
     action: "Ghé Studio sáng tác",
-    view: "studio",
-    label: "Dành cho người viết",
+    to: paths.studio,
   },
   {
-    number: "03",
     icon: Icons.MessageSquare,
     title: "Tìm người cùng gu.",
     text: "Có những cảm xúc cần được kể lại sau dòng cuối. Chia sẻ cảm nhận, thảo luận và tìm gợi ý đọc từ cộng đồng.",
     action: "Ghé diễn đàn",
-    view: "forum",
-    label: "Dành cho chúng mình",
+    to: paths.forum,
   },
 ];
 
@@ -89,9 +80,6 @@ function BookPortal() {
       </div>
       <div className="about-story__book about-story__book--main">
         <div className="about-story__book-cover">
-          <span className="about-story__book-edition">
-            MUGENBUNKO · IMAGINATION LIBRARY
-          </span>
           <span className="about-story__book-title">
             Những miền
             <br />
@@ -116,22 +104,16 @@ function BookPortal() {
               strokeWidth="1.5"
             />
           </svg>
-          <span className="about-story__book-footer">
-            MỖI TRANG SÁCH, MỘT CHÂN TRỜI.
-          </span>
         </div>
       </div>
       <div className="about-story__art-note">
         <span>無限</span>
       </div>
-      <span className="about-story__art-caption">
-        MỘT TRANG MỞ · VẠN ĐIỀU CÓ THỂ
-      </span>
     </div>
   );
 }
 
-export default function About({ setCurrentView }: AboutProps) {
+export default function About() {
   const aboutRef = useAboutMotion();
   const [paper, setPaper] = useState("washi");
   const [fontSize, setFontSize] = useState(18);
@@ -152,14 +134,10 @@ export default function About({ setCurrentView }: AboutProps) {
       <section className="about-story__hero" aria-labelledby="about-title">
         <AboutKanjiBackground />
         <div className="about-story__hero-copy">
-          <p className="about-story__eyebrow">
-            <span /> MUGENBUNKO{" "}
-            <span className="about-story__eyebrow-divider">/</span> 無限文庫
-          </p>
           <h1 id="about-title">
             Thế giới rộng hơn
             <br />
-            sau mỗi <em>trang sách.</em>
+            sau mỗi trang sách.
           </h1>
           <p className="about-story__intro">
             Có những chuyến đi không cần rời khỏi chiếc ghế quen. Chỉ cần một
@@ -170,12 +148,9 @@ export default function About({ setCurrentView }: AboutProps) {
             người cũng yêu thế giới bên trong từng con chữ.
           </p>
           <div className="about-story__actions">
-            <button
-              className="primary-btn"
-              onClick={() => setCurrentView("explore")}
-            >
+            <Link className="primary-btn" to={paths.explore()}>
               Tìm câu chuyện của bạn <Icons.ArrowRight size={18} />
-            </button>
+            </Link>
             <button
               className="about-story__text-button"
               onClick={openReadingGuide}
@@ -193,22 +168,15 @@ export default function About({ setCurrentView }: AboutProps) {
         <BookPortal />
       </section>
 
-      <div className="about-story__colophon" aria-hidden="true">
-        <span>MỘT KHÔNG GIAN CHO NHỮNG CÂU CHUYỆN</span>
-        <span>読む · 書く · つながる</span>
-        <span>ĐỌC. VIẾT. KẾT NỐI.</span>
-      </div>
-
       <section
         className="about-story__manifesto"
         data-about-reveal
         aria-labelledby="about-manifesto-title"
       >
-        <p className="about-story__eyebrow">TIN VÀO SỨC MẠNH CỦA CÂU CHUYỆN</p>
         <h2 id="about-manifesto-title">
           Một cuộc đời.
           <br />
-          Và <em>vô vàn</em> thế giới để sống.
+          Và vô vàn thế giới để sống.
         </h2>
         <p>
           Đôi khi, một trang sách đưa ta đến nơi chưa từng biết.
@@ -230,7 +198,6 @@ export default function About({ setCurrentView }: AboutProps) {
         aria-labelledby="about-reading-title"
       >
         <div className="about-story__reading-copy">
-          <p className="about-story__eyebrow">01 / DÀNH MỘT KHOẢNG LẶNG</p>
           <h2 id="about-reading-title">
             Thế giới ồn ào.
             <br />
@@ -260,21 +227,17 @@ export default function About({ setCurrentView }: AboutProps) {
               </p>
             </div>
           </div>
-          <button
-            className="about-story__text-button"
-            onClick={() => setCurrentView("library")}
-          >
+          <Link className="about-story__text-button" to={paths.library}>
             Đến góc sách của bạn <Icons.ArrowRight size={17} />
-          </button>
+          </Link>
         </div>
         <div className="about-story__reader-wrap">
           <div className="about-story__reader" data-paper={paper}>
             <div className="about-story__reader-topline">
-              <span>MỘT CHÚT BÌNH YÊN</span>
               <Icons.Book size={16} />
             </div>
             <div className="about-story__reader-excerpt" style={{ fontSize }}>
-              <span className="about-story__chapter">ĐOẠN VĂN MINH HỌA</span>
+              <span className="about-story__chapter">Đoạn văn minh họa</span>
               <h3>Tiệm sách cuối con đường</h3>
               <p>
                 Chiều hôm ấy, tôi tìm thấy một tiệm sách không có trên bản đồ.
@@ -352,7 +315,6 @@ export default function About({ setCurrentView }: AboutProps) {
         aria-labelledby="about-paths-title"
       >
         <div className="about-story__section-heading">
-          <p className="about-story__eyebrow">02 / TÌM CHỐN CỦA MÌNH</p>
           <h2 id="about-paths-title">
             Bạn mang theo điều gì
             <br />
@@ -360,23 +322,18 @@ export default function About({ setCurrentView }: AboutProps) {
           </h2>
         </div>
         <div className="about-story__path-grid">
-          {paths.map(
-            ({ number, icon: Icon, title, text, action, view, label }) => (
-              <article className="about-story__path" key={number}>
+          {doors.map(
+            ({ icon: Icon, title, text, action, to }) => (
+              <article className="about-story__path" key={title}>
                 <div className="about-story__path-top">
-                  <span>{number}</span>
                   <Icon size={25} />
                 </div>
-                <p className="about-story__path-label">{label}</p>
                 <h3>{title}</h3>
                 <p className="about-story__path-description">{text}</p>
-                <button
-                  className="about-story__text-button"
-                  onClick={() => setCurrentView(view)}
-                >
+                <Link className="about-story__text-button" to={to}>
                   {action}
                   <Icons.ArrowRight size={17} />
-                </button>
+                </Link>
               </article>
             ),
           )}
@@ -385,7 +342,6 @@ export default function About({ setCurrentView }: AboutProps) {
 
       <section className="about-story__faq" data-about-reveal aria-labelledby="about-faq-title">
         <div>
-          <p className="about-story__eyebrow">03 / TRƯỚC KHI LẬT TRANG</p>
           <h2 id="about-faq-title">
             Một vài điều
             <br />
@@ -398,15 +354,9 @@ export default function About({ setCurrentView }: AboutProps) {
           </p>
         </div>
         <div className="about-story__questions">
-          {questions.map(({ title, answer }, index) => (
+          {questions.map(({ title, answer }) => (
             <details key={title}>
               <summary>
-                <span
-                  className="about-story__question-number"
-                  aria-hidden="true"
-                >
-                  0{index + 1}
-                </span>
                 <span>{title}</span>
                 <span
                   className="about-story__question-toggle"
@@ -434,17 +384,13 @@ export default function About({ setCurrentView }: AboutProps) {
         >
           無限
         </span>
-        <p className="about-story__eyebrow">CÂU CHUYỆN TIẾP THEO ĐANG CHỜ</p>
         <h2 id="about-cta-title">
-          Lật trang <em>thôi.</em>
+          Lật trang thôi.
         </h2>
         <p>Biết đâu, thế giới bạn đang tìm ở ngay chương đầu tiên.</p>
-        <button
-          className="primary-btn"
-          onClick={() => setCurrentView("explore")}
-        >
+        <Link className="primary-btn" to={paths.explore()}>
           Bắt đầu khám phá <Icons.ArrowRight size={18} />
-        </button>
+        </Link>
         <span className="about-story__closing-signature">
           MugenBunko <span>·</span> Những câu chuyện không giới hạn.
         </span>

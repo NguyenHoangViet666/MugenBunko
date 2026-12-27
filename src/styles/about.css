@@ -33,24 +33,6 @@
   outline: 2px solid var(--sakura-pink);
   outline-offset: 5px;
 }
-.about-story__eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 10px;
-  font-weight: 600;
-  line-height: 1.8;
-  letter-spacing: 0.15em;
-}
-.about-story__eyebrow > span:first-child:empty {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--sakura-fill);
-}
-.about-story__eyebrow-divider {
-  color: var(--border-color);
-}
 .about-story__hero {
   position: relative;
   isolation: isolate;
@@ -63,6 +45,8 @@
   padding: 25px 0 54px;
 }
 .about-story__hero > .about-hero-canvas {
+  position: absolute;
+  inset: 0;
   z-index: 0;
   opacity: 0.6;
   pointer-events: none;
@@ -213,7 +197,7 @@
   gap: 10px;
   margin-top: 33px;
   color: var(--about-muted);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   line-height: 1.7;
 }
 .about-story__hero-footnote > span {
@@ -289,10 +273,10 @@
 }
 .about-story__vertical {
   position: absolute;
-  right: 31px;
-  top: 95px;
+  right: 92px;
+  top: 62px;
   writing-mode: vertical-rl;
-  letter-spacing: 0.3em;
+  letter-spacing: 0.12em;
   color: var(--text-main);
   font-family: var(--font-serif);
   font-size: 13px;
@@ -355,12 +339,6 @@
   border: 1px solid #25413e22;
   border-radius: 2px;
 }
-.about-story__book-edition {
-  display: block;
-  font-size: 5.5px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-}
 .about-story__book-title {
   position: relative;
   display: block;
@@ -378,13 +356,6 @@
   height: auto;
   bottom: 26px;
   left: 0;
-}
-.about-story__book-footer {
-  position: absolute;
-  bottom: 12px;
-  left: 25px;
-  font-size: 5.7px;
-  letter-spacing: 0.13em;
 }
 .about-story__book--back {
   width: 177px;
@@ -440,16 +411,6 @@
   font-family: var(--font-serif);
   font-size: 19px;
 }
-.about-story__art-caption {
-  position: absolute;
-  bottom: 18px;
-  left: 17%;
-  right: 8%;
-  text-align: center;
-  color: var(--about-muted);
-  font-size: 8px;
-  letter-spacing: 0.17em;
-}
 .about-story__petal {
   position: absolute;
   width: 13px;
@@ -473,32 +434,10 @@
   right: 3%;
   transform: rotate(68deg) scale(0.85);
 }
-
-.about-story__colophon {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 20px;
-  border-top: 1px solid var(--border-color);
-  border-bottom: 1px solid var(--border-color);
-  padding: 20px 0;
-  color: var(--about-muted);
-  font-size: 9px;
-  letter-spacing: 0.14em;
-}
-.about-story__colophon span:nth-child(2) {
-  font-family: var(--font-serif);
-  font-size: 14px;
-  letter-spacing: 0.3em;
-}
 .about-story__manifesto {
   position: relative;
   padding: 110px 50px 116px;
   text-align: center;
-}
-.about-story__manifesto .about-story__eyebrow {
-  justify-content: center;
-  color: var(--about-muted);
 }
 .about-story__manifesto h2 {
   font-size: clamp(30px, 3.5vw, 47px);
@@ -614,7 +553,7 @@
   padding: 18px 27px;
   border-bottom: 1px solid var(--sample-border);
   color: var(--sample-muted);
-  font-size: 8px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.15em;
 }
 .about-story__reader-excerpt {
@@ -627,10 +566,10 @@
   display: block;
   color: var(--sample-muted);
   font-family: var(--font-sans);
-  font-size: 8px;
-  letter-spacing: 0.12em;
+  font-size: var(--fs-xs);
 }
 .about-story__reader-excerpt h3 {
+  color: inherit;
   font-size: 1.15em;
   line-height: 1.65;
   font-weight: 500;
@@ -671,7 +610,7 @@
   border: 1px solid transparent;
   background: transparent;
   color: inherit;
-  font-size: 10px;
+  font-size: var(--fs-xs);
   font-family: var(--font-sans);
 }
 .about-story__reader-controls button[aria-pressed="true"] {
@@ -695,14 +634,14 @@
   min-width: 17px;
   text-align: center;
   color: var(--sample-muted);
-  font-size: 10px;
+  font-size: var(--fs-xs);
 }
 .about-story__try-note {
   margin-top: 21px;
   text-align: center;
   color: var(--about-muted);
   font-family: var(--font-serif);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   font-style: italic;
 }
 .about-story__try-note span {
@@ -743,11 +682,6 @@
   font-family: var(--font-serif);
   font-size: 32px;
   font-weight: 400;
-}
-.about-story__path-label {
-  margin-top: 32px;
-  color: var(--about-muted);
-  font-size: 10px;
 }
 .about-story__path h3 {
   margin-top: 11px;
@@ -797,11 +731,6 @@
 }
 .about-story__questions summary::-webkit-details-marker {
   display: none;
-}
-.about-story__question-number {
-  color: var(--about-muted);
-  font-size: 10px;
-  flex-shrink: 0;
 }
 .about-story__question-toggle {
   margin-left: auto;
@@ -860,7 +789,7 @@
   display: block;
   margin-top: 65px;
   color: var(--about-muted);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.02em;
 }
 .about-story__closing-signature > span {
@@ -988,13 +917,6 @@
   .about-story__art-note {
     left: 4%;
   }
-  .about-story__colophon {
-    padding: 18px 10px;
-    font-size: 8px;
-  }
-  .about-story__colophon > span:first-child {
-    display: none;
-  }
   .about-story__manifesto {
     padding: 76px 12px;
   }
@@ -1055,7 +977,7 @@
   }
   .about-story__hero-footnote {
     margin-top: 20px;
-    font-size: 10px;
+    font-size: var(--fs-xs);
   }
   .about-story__art {
     height: 465px;
@@ -1070,9 +992,9 @@
     top: 52px;
   }
   .about-story__vertical {
-    right: 23px;
-    top: 78px;
-    font-size: 11px;
+    right: 66px;
+    top: 52px;
+    font-size: var(--fs-xs);
   }
   .about-story__book--main {
     width: 180px;
@@ -1086,13 +1008,6 @@
   }
   .about-story__book-cover {
     padding: 19px 14px 14px 21px;
-  }
-  .about-story__book-edition {
-    font-size: 4.5px;
-  }
-  .about-story__book-footer {
-    left: 21px;
-    font-size: 4.5px;
   }
   .about-story__book--back {
     width: 130px;
@@ -1112,17 +1027,6 @@
     width: 43px;
     height: 43px;
     font-size: 16px;
-  }
-  .about-story__art-caption {
-    font-size: 7px;
-    bottom: 20px;
-  }
-  .about-story__colophon {
-    gap: 10px;
-    font-size: 7px;
-  }
-  .about-story__colophon span:nth-child(2) {
-    font-size: 12px;
   }
   .about-story__manifesto h2 {
     font-size: clamp(27px, 6.8vw, 37px);
@@ -1160,9 +1064,6 @@
   .about-story__path {
     padding-top: 18px;
   }
-  .about-story__path-label {
-    margin-top: 16px;
-  }
   .about-story__path h3 {
     font-size: 25px;
   }
@@ -1192,7 +1093,7 @@
     top: 45px;
   }
   .about-story__closing-signature {
-    font-size: 9px;
+    font-size: var(--fs-xs);
     margin-top: 48px;
   }
 }

@@ -1,7 +1,10 @@
+import { useLayoutEffect } from 'react';
+import { holdStartup } from '../startup';
 import { Icons } from './Icons';
 import type { SyncStatus } from '../hooks/useReadingSync';
 
 export function PageLoading({ reader = false }: { reader?: boolean }) {
+    useLayoutEffect(holdStartup, []);
     return <div className={`page-skeleton ${reader ? 'page-skeleton-reader' : ''}`} role="status" aria-label="Đang tải nội dung" aria-busy="true">
         <span className="sr-only">Đang tải nội dung…</span><div className="skeleton skeleton-heading" />
         {reader ? Array.from({ length: 9 }, (_, i) => <div key={i} className="skeleton skeleton-line" style={{ width: `${i % 3 === 2 ? 72 : 100}%` }} />)

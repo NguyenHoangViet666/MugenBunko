@@ -70,6 +70,7 @@ export async function startFixture(options: { webRoot?: string; legacyOtpSchema?
     const { uploadRouter } = await import('../routes/upload.js');
     const { registerRealtime } = await import('../realtime.js');
     const uploadDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'mugenbunko-upload-test-'));
+    const webRoot = options.webRoot || path.join(root, 'dist');
     const app = express(); configureSecurity(app);
     app.get('/metrics', (await import('../metrics.js')).metricsHandler);
     app.use('/api/upload', uploadRouter(uploadDirectory, false));
@@ -82,8 +83,9 @@ export async function startFixture(options: { webRoot?: string; legacyOtpSchema?
     app.use('/api/admin', authenticateToken, checkRole('admin'), (await import('../routes/admin.js')).default);
     app.get('/api/genres', (_req, res) => res.json([{ name: 'Fantasy' }, { name: 'Romance' }]));
     app.use(apiErrorHandler);
-    app.use(express.static(path.join(root, 'public'))); app.use(express.static(options.webRoot || path.join(root, 'dist')));
-    if (options.webRoot) app.get(/^\/(?!api(?:\/|$))/, (_req, res) => res.sendFile(path.join(options.webRoot!, 'index.html')));
+    app.use(express.static(path.join(root, 'public'))); app.use(express.static(webRoot));
+    // Như máy chủ thật: mọi đường dẫn của web đều trả về index.html.
+    app.get(/^\/(?!api(?:\/|$))/, (_req, res) => res.sendFile(path.join(webRoot, 'index.html')));
     const server = app.listen(0, '127.0.0.1'); await new Promise<void>(resolve => server.once('listening', resolve));
     const io = new Server(server); await registerRealtime(io);
     const address = server.address(); if (!address || typeof address === 'string') throw new Error('No fixture port');

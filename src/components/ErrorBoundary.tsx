@@ -26,8 +26,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
     public handleReset = () => {
         this.setState({ hasError: false, error: null });
-        window.location.hash = '#/';
-        window.location.reload();
+        window.location.assign('/');
     };
 
     public render() {

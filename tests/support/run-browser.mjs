@@ -1,13 +1,18 @@
 // Chạy mọi bài kiểm tra trình duyệt của web, hai bài một lúc, rồi tóm tắt.
-// Chỉ chạy vài bài: node tests/support/run-browser.mjs header navigation
+// Chỉ chạy vài bài: npm run test:browser -- header navigation
+// Kiểm tra app điện thoại: npm run test:mobile:browser
 import { spawn } from 'node:child_process';
 import fs from 'node:fs/promises';
 
 const directory = new URL('../', import.meta.url);
-const wanted = process.argv.slice(2);
-const files = (await fs.readdir(directory)).filter(name => /^browser-.+\.mjs$/.test(name))
-    .filter(name => !wanted.length || wanted.includes(name.slice(8, -4))).sort();
-const workers = Number(process.env.BROWSER_TEST_WORKERS || 2);
+const mobile = process.argv.includes('--mobile');
+const prefix = mobile ? 'mobile-ui-' : 'browser-';
+const wanted = process.argv.slice(2).filter(name => name !== '--mobile');
+const files = (await fs.readdir(directory)).filter(name => name.startsWith(prefix) && name.endsWith('.mjs'))
+    .filter(name => !wanted.length || wanted.includes(name.slice(prefix.length, -4))).sort();
+if (!files.length) { console.error('Không có bài kiểm tra nào khớp.'); process.exit(1); }
+// Các bài của app cùng ghi vào mobile/dist nên phải chạy lần lượt.
+const workers = mobile ? 1 : Number(process.env.BROWSER_TEST_WORKERS || 2);
 const failed = [];
 
 const run = name => new Promise(resolve => {

@@ -18,34 +18,47 @@ router.get('/', optionalAuthentication, async (req: AuthenticatedRequest, res: R
 
 router.use(authenticateToken, checkRole('admin'));
 
+const statuses = ['draft', 'published', 'active', 'archived'];
+function eventFields(body: any) {
+    const { title, description, content = '', status = 'draft' } = body || {};
+    if (typeof title !== 'string' || !title.trim() || title.length > 255 || typeof description !== 'string' || description.length > 5000
+        || typeof content !== 'string' || content.length > 200000 || !statuses.includes(status)) return null;
+    return { title: title.trim(), description, content: cleanHtml(content), status };
+}
+const invalid = { error: 'Thông tin sự kiện không hợp lệ.' };
+
 // Create global event (Admin only)
 router.post('/', async (req: Request, res: Response) => {
-    const { title, description, content, status } = req.body;
-    if (typeof title !== 'string' || !title.trim() || title.length > 255 || typeof description !== 'string' || description.length > 5000 || (content !== undefined && (typeof content !== 'string' || content.length > 200000)) || (status && !['draft', 'published', 'active', 'archived'].includes(status))) return res.status(400).json({ error: 'Thông tin sự kiện không hợp lệ.' });
-
+    const event = eventFields(req.body);
+    if (!event) return res.status(400).json(invalid);
     try {
-        const eventStatus = status || 'draft';
-        const eventContent = cleanHtml(content || '');
-        await db.query("INSERT INTO events (title, description, status, content) VALUES (?, ?, ?, ?)", [title.trim(), description, eventStatus, eventContent]);
-        res.json({ success: true });
-    } catch (err) {
-        res.status(500).json({ error: "Lỗi tạo sự kiện." });
+        const id = await db.transaction(async connection => {
+            if (event.status === 'active') await connection.execute("UPDATE events SET status = 'draft' WHERE status = 'active'");
+            const [result] = await connection.execute<any>('INSERT INTO events (title, description, status, content) VALUES (?, ?, ?, ?)', [event.title, event.description, event.status, event.content]);
+            return result.insertId;
+        });
+        res.json({ success: true, eventId: id });
+    } catch {
+        res.status(500).json({ error: 'Lỗi tạo sự kiện.' });
     }
 });
 
-// Update event details or status (Admin only)
+// Update event details or status (Admin only). Trang chủ chỉ hiện một sự kiện nên bật cái này là hạ cái kia.
 router.put('/:id', async (req: Request, res: Response) => {
-    const { title, description, status, content } = req.body;
-    if (typeof title !== 'string' || !title.trim() || title.length > 255 || typeof description !== 'string' || description.length > 5000 || (content !== undefined && (typeof content !== 'string' || content.length > 200000)) || (status && !['draft', 'published', 'active', 'archived'].includes(status))) return res.status(400).json({ error: 'Thông tin sự kiện không hợp lệ.' });
-
+    const event = eventFields(req.body);
+    if (!event) return res.status(400).json(invalid);
     try {
-        await db.query(
-            "UPDATE events SET title = ?, description = ?, status = ?, content = ? WHERE id = ?",
-            [title.trim(), description, status || 'draft', cleanHtml(content || ''), req.params.id]
-        );
+        const found = await db.transaction(async connection => {
+            const [rows] = await connection.execute<any[]>('SELECT id FROM events WHERE id = ? FOR UPDATE', [req.params.id]);
+            if (!rows.length) return false;
+            if (event.status === 'active') await connection.execute("UPDATE events SET status = 'draft' WHERE status = 'active' AND id <> ?", [req.params.id]);
+            await connection.execute('UPDATE events SET title = ?, description = ?, status = ?, content = ? WHERE id = ?', [event.title, event.description, event.status, event.content, req.params.id]);
+            return true;
+        });
+        if (!found) return res.status(404).json({ error: 'Sự kiện không còn tồn tại.' });
         res.json({ success: true });
-    } catch (err) {
-        res.status(500).json({ error: "Lỗi cập nhật sự kiện." });
+    } catch {
+        res.status(500).json({ error: 'Lỗi cập nhật sự kiện.' });
     }
 });
 

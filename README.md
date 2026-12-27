@@ -271,18 +271,14 @@ Build Vite không thay thế kiểm tra TypeScript. Các bộ kiểm thử có s
 
 | Phạm vi | Lệnh |
 | --- | --- |
-| Điều hướng xác thực | `npm run test:auth` |
-| API mật khẩu/thu hồi phiên | `npm run test:passwords` |
-| Bảo mật, OTP, email, mật khẩu | `npm --prefix server run test:security` |
-| Đăng nhập/đăng ký/khôi phục/đổi mật khẩu trên web | `npm run test:auth:browser` |
-| Reader và tủ sách | `npm run test:upgrades`, `npm run test:upgrades:browser` |
-| Studio | `npm run test:studio`, `npm run test:studio:browser` |
-| Quy định cộng đồng | `npm run test:rules`, `npm run test:rules:browser` |
-| Header, trang chủ, giới thiệu | `npm run test:header:browser`, `npm run test:hero:browser`, `npm run test:about:browser` |
-| Bầu chọn | `npm run test:elections`, `npm run test:elections:browser`, `npm run test:elections:mobile` |
-| Mobile API/giao diện | `npm run test:mobile`, `npm run test:mobile:browser` |
+| Hàm thuần: đường dẫn, tiến độ đọc, nội dung mobile | `npm run test:unit` |
+| Toàn bộ backend | `npm run test:server` |
+| Giao diện web, 12 bài | `npm run test:browser` |
+| Vài bài giao diện web | `npm run test:browser -- studio header`, tên là phần sau `browser-` trong `tests/` |
+| API cho mobile | `npm run test:mobile` |
+| Giao diện mobile trên trình duyệt | `npm run test:mobile:browser` |
 
-Kiểm thử integration/browser đọc cấu hình kết nối MySQL từ `server/.env`, dùng database tạm `mugenbunko_test_*` và tự dọn sau khi chạy; SMTP được tắt trong fixture, không gửi email thật. Tài khoản DB test cần quyền tạo/xóa database. Trình duyệt mặc định là Edge headless trên Windows; đặt `UPGRADE_BROWSER_PATH` để dùng executable Chromium khác. Ảnh kiểm tra được lưu dưới `artifacts/` và các thư mục ảnh sinh tự động đã được Git bỏ qua.
+Kiểm thử integration/browser đọc cấu hình kết nối MySQL từ `server/.env`, dùng database tạm `mugenbunko_test_*` và tự dọn sau khi chạy; SMTP được tắt trong fixture, không gửi email thật. Tài khoản DB test cần quyền tạo/xóa database. Trình duyệt là Edge, Chrome hoặc Chromium có sẵn trên máy; đặt `UPGRADE_BROWSER_PATH` để chỉ định file chạy khác. GitHub Actions chạy lại các bộ này ở mỗi lần push. Ảnh kiểm tra được lưu dưới `artifacts/` và các thư mục ảnh sinh tự động đã được Git bỏ qua.
 
 Phần thanh toán đang ở checkpoint DB02: schema v2 giữ số dư cũ, backfill opening theo batch và chuyển đăng ký/admin sang ghi ledger cùng transaction. Chạy `npm --prefix server run test:payments:foundation`, `test:payments:migration`, `test:payments:opening` hoặc `payments:preflight`; xem [hướng dẫn và trạng thái thanh toán](docs/payments/README.md). `migrate:production` là đường chuyển dữ liệu tường minh cho database có user; production startup chỉ probe schema. Seed/reset cũ bị chặn khi có lịch sử thanh toán hoặc v2 đã bắt đầu. Chưa có checkout.
 

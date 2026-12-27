@@ -109,13 +109,22 @@ export interface Review {
     avatarSeed?: string;
 }
 
+export interface Announcement {
+    id: number;
+    novelId: number;
+    novelTitle?: string;
+    text: string;
+    date: string;
+}
+
 export interface SystemEvent {
     id: number;
     title: string;
     description: string | null;
     content: string | null;
-    status: 'draft' | 'published' | 'active';
-    created_at: string;
+    status: 'draft' | 'published' | 'active' | 'archived';
+    /** Ngày đăng đã định dạng sẵn (dd/mm/yyyy). */
+    date: string;
 }
 
 export interface Report {

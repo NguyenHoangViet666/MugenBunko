@@ -46,6 +46,10 @@
     --space-12: 48px;
     --space-16: 64px;
 
+    /* Khổ trang */
+    --page-width: 1320px;
+    --page-gutter: clamp(16px, 3vw, 40px);
+
     /* Bo góc theo cấp bậc */
     --radius-book: 2px;   /* bìa sách */
     --radius-chip: 4px;   /* chip, input */
@@ -99,6 +103,7 @@
     --text-muted: #62584a;
     --sakura-pink: #b3304f;
     --sakura-pink-hover: #962840;
+    --sakura-pink-light: #f6e2d8;
     --sakura-fill: #b3304f;
     --reader-bg: #f4edd8;
     --sidebar-bg: #e6d8b6;
@@ -116,6 +121,7 @@
     --text-muted: #9aa1a8;
     --sakura-pink: #e05275;
     --sakura-pink-hover: #f16886;
+    --sakura-pink-light: #33202a;
     --indigo-blue-hover: #34505f;
     --reader-bg: #161618;
     --sidebar-bg: #1c1c1f;

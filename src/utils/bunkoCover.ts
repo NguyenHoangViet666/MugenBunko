@@ -40,6 +40,9 @@ export function hasUploadedCover(cover?: string | null): cover is string {
     return Boolean(cover && cover.trim() && !DEFAULT_COVER.test(cover.trim()));
 }
 
+/** Màu và chữ kanji đại diện cho một thể loại, dùng chung với bìa sinh tự động. */
+export const genreStyle = (genre: string): { bg: string; kanji: string } => GENRES[genre.toLowerCase()] || FALLBACK;
+
 function hash(value: number): number {
     let h = 2166136261 ^ value;
     h = Math.imul(h ^ (h >>> 16), 2246822507);

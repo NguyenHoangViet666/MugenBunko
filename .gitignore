@@ -60,6 +60,7 @@ artifacts/covers-*/
 artifacts/email/
 artifacts/auth/
 artifacts/studio/
+artifacts/staff/
 
 # Report documents are kept locally; their content is included in the submitted report.
 /docs/SO_DO_TUAN_TU_HE_THONG.md

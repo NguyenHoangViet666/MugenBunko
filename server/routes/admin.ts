@@ -1,5 +1,7 @@
 import { Router, Request, Response } from 'express';
 import db from '../db.js';
+import { featuredNovelId } from '../utils/catalog.js';
+import { positiveId } from '../utils/novelAccess.js';
 
 const router = Router();
 
@@ -17,6 +19,25 @@ router.post('/novels/:id/status', async (req: Request, res: Response) => {
     } catch (err) {
         res.status(500).json({ error: "Lỗi khóa tác phẩm." });
     }
+});
+
+// Truyện ghim đầu trang chủ, dùng chung cho mọi độc giả
+router.get('/featured', async (_req: Request, res: Response) => {
+    try { res.json({ novelId: await featuredNovelId() }); }
+    catch { res.status(503).json({ error: 'Không thể tải truyện đang ghim.' }); }
+});
+router.put('/featured', async (req: Request, res: Response) => {
+    const { novelId } = req.body;
+    if (novelId !== null && !positiveId(novelId)) return res.status(400).json({ error: 'Mã truyện không hợp lệ.' });
+    try {
+        if (novelId === null) await db.query("DELETE FROM site_settings WHERE name='featured_novel'");
+        else {
+            const novels = await db.query<any[]>("SELECT id FROM novels n WHERE id=? AND status<>'suspended' AND EXISTS(SELECT 1 FROM chapters c WHERE c.novel_id=n.id AND c.status='published')", [novelId]);
+            if (!novels.length) return res.status(404).json({ error: 'Chỉ ghim được truyện đang có chương xuất bản.' });
+            await db.query("INSERT INTO site_settings (name,value) VALUES ('featured_novel',?) ON DUPLICATE KEY UPDATE value=VALUES(value)", [String(novelId)]);
+        }
+        res.json({ success: true });
+    } catch { res.status(503).json({ error: 'Chưa ghim được truyện.' }); }
 });
 
 // Admin flags user status (suspend/activate account)

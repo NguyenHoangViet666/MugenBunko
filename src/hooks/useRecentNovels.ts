@@ -1,14 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { API_BASE, fetchWithAuth } from '../api/client';
 import type { Novel, User } from '../types';
-
-type Fetcher = (url: string, options?: RequestInit) => Promise<Response>;
 
 // The persistent Header needs recent titles even on routes that never load Home.
 // Fetch a bounded set; never fetch the entire catalog to build a resume link.
-export function useRecentNovels(user: User | null, api: string, fetcher: Fetcher) {
+export function useRecentNovels(user: User | null) {
     const owner = user?.id ?? null;
     const [state, setState] = useState<{ owner: number | null; novels: Novel[] }>({ owner: null, novels: [] });
-    const fetchRef = useRef(fetcher); fetchRef.current = fetcher;
     useEffect(() => {
         const controller = new AbortController();
         const known = new Set<number>();
@@ -34,7 +32,7 @@ export function useRecentNovels(user: User | null, api: string, fetcher: Fetcher
                 }
                 const missing = ids.sort((a, b) => b.time - a.time).slice(0, 20).map(item => item.id).filter(id => !known.has(id));
                 if (!missing.length) return;
-                const response = await fetchRef.current(api + '/novels/catalog?limit=20&ids=' + missing.join(','), { signal: controller.signal });
+                const response = await fetchWithAuth(API_BASE + '/novels/catalog?limit=20&ids=' + missing.join(','), { signal: controller.signal });
                 if (!response.ok) return;
                 const data = await response.json();
                 if (Array.isArray(data.novels)) { missing.forEach(id => known.add(id)); merge(data.novels); }
@@ -43,7 +41,7 @@ export function useRecentNovels(user: User | null, api: string, fetcher: Fetcher
         const personal = async () => {
             if (!user) return;
             try {
-                const response = await fetchRef.current(api + '/novels/personal', { signal: controller.signal });
+                const response = await fetchWithAuth(API_BASE + '/novels/personal', { signal: controller.signal });
                 if (response.ok) { const data = await response.json(); if (Array.isArray(data)) merge(data); }
             } catch { /* Local history is still available offline. */ }
         };
@@ -55,6 +53,6 @@ export function useRecentNovels(user: User | null, api: string, fetcher: Fetcher
         void local(); void personal();
         window.addEventListener('storage', onStorage); window.addEventListener('online', reconnect);
         return () => { controller.abort(); clearTimeout(timer); window.removeEventListener('storage', onStorage); window.removeEventListener('online', reconnect); };
-    }, [owner, user?.username, api]);
+    }, [owner, user?.username]);
     return state.owner === owner ? state.novels : [];
 }
