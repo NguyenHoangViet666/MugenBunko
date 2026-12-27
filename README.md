@@ -275,6 +275,7 @@ Build Vite không thay thế kiểm tra TypeScript. Các bộ kiểm thử có s
 | Toàn bộ backend | `npm run test:server` |
 | Giao diện web, 12 bài | `npm run test:browser` |
 | Vài bài giao diện web | `npm run test:browser -- studio header`, tên là phần sau `browser-` trong `tests/` |
+| Hai máy chủ dùng chung Redis | `npm run test:shared`, cần `TEST_REDIS_URL` |
 | API cho mobile | `npm run test:mobile` |
 | Giao diện mobile trên trình duyệt | `npm run test:mobile:browser` |
 

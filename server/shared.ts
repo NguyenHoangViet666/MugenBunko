@@ -41,7 +41,9 @@ export async function attachSharedAdapter(io: Server) {
     pub.on('reconnecting', disconnect); sub.on('reconnecting', disconnect);
     io.httpServer?.once('close', () => {
         pub.off('reconnecting', disconnect); sub.off('reconnecting', disconnect);
-        subscribers.delete(sub); if (sub.isOpen) sub.destroy();
+        subscribers.delete(sub);
+        // Socket.IO vừa gửi lệnh hủy đăng ký: đóng êm để lệnh đó xong, cắt ngang sẽ làm tiến trình báo lỗi khi tắt.
+        if (sub.isOpen) void sub.close().catch(() => {});
     });
     return true;
 }
