@@ -8,8 +8,8 @@ import { useFeedback } from '../../state/feedback';
 import { useSession } from '../../state/session';
 import type { User } from '../../types';
 import { formatDate } from '../../utils/dateFormatter';
-import { calculateUserLevel, getTierName } from '../../utils/levelHelper';
-import { roleNames } from '../../utils/roles';
+import { calculateUserLevel, getTierName } from '../../../shared/levels';
+import { roleNames } from '../../../shared/roles';
 
 export function ProfileHeader({ profile, own }: { profile: User; own: boolean }) {
     const { user } = useSession();

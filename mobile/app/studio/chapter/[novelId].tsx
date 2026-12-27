@@ -1,91 +1,71 @@
-import RichEditor from '@/components/common/RichEditor';
-import ImageUpload from '@/components/common/ImageUpload';
-import React, { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import api from '@/services/api/client';
+import { ImageUpload } from '@/components/content/ImageUpload';
+import { RichContent } from '@/components/content/RichContent';
+import { RichEditor } from '@/components/content/RichEditor';
+import { AuthorGate } from '@/components/studio/AuthorGate';
+import { ScheduleSheet } from '@/components/studio/ScheduleSheet';
+import { useChapterDraft, type SaveIntent } from '@/components/studio/useChapterDraft';
+import { VersionHistory } from '@/components/studio/VersionHistory';
+import { Actions, Button, Card, Facts, Field, Notice, Screen, Sheet, TextButton, Txt } from '@/components/ui';
 import { useAuth } from '@/context/AuthContext';
-import { Button, Card, ErrorNotice, Field, Label, Row, Screen, Sheet, confirmAction, useTask } from '@/components/common/Screen';
-import { plainText, textHtml } from '@/utils/content';
-import RichContent from '@/components/common/RichContent';
-import { usePalette } from '@/components/common/Screen';
-import { Chapter } from '@/types';
+import { useToast } from '@/context/ToastContext';
+import type { Chapter } from '@/types';
+import { confirmAction } from '@/utils/confirm';
+import { plainText } from '@/utils/content';
+import { chapterStatus } from '@/utils/novel';
 
-type Draft = { title: string; volumeName: string; content: string; html: boolean; schedule: string };
-type Version = { id: number; title: string; createdAt: string; source: string; editorName: string };
-const blank: Draft = { title: '', volumeName: 'Tập 1', content: '', html: false, schedule: '' };
-const localSchedule = (value?: string | null) => {
-  if (!value) return '';
-  const date = new Date(value);
-  if (!Number.isFinite(date.getTime())) return '';
-  const pad = (part: number) => String(part).padStart(2, '0');
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
-};
-export default function EditorScreen() {
-  const { novelId, chapterId } = useLocalSearchParams<{ novelId: string; chapterId?: string }>();
-  const palette = usePalette();
-  const { user } = useAuth(); const router = useRouter(); const task = useTask();
-  const [draft, setDraft] = useState<Draft>(blank); const [ready, setReady] = useState(false); const [status, setStatus] = useState('');
-  const [versions, setVersions] = useState<Version[] | null>(null); const [preview, setPreview] = useState(false);
-  const [versionPreview, setVersionPreview] = useState<Chapter | null>(null);
-  const [localDraft, setLocalDraft] = useState<Draft | null>(null); const [saveError, setSaveError] = useState('');
-  const key = `mugen_draft_${user?.id}_${novelId}_${chapterId || 'new'}`;
-  const latest = useRef(draft); latest.current = draft;
-  const saved = useRef(false);
-  const dirty = useRef(false);
-  const [loadError, setLoadError] = useState('');
-  const changeDraft = (value: Draft | ((previous: Draft) => Draft)) => { dirty.current = true; saved.current = false; setDraft(value); };
-  useEffect(() => {
-    let active = true;
-    setReady(false); setLoadError(''); setLocalDraft(null); dirty.current = false;
-    const load = async () => {
-      const cached = await AsyncStorage.getItem(key);
-      const ch = chapterId ? (await api.get<Chapter>(`/chapters/${chapterId}`)).data : null;
-      if (!active) return;
-      if (ch && ch.novel_id !== Number(novelId)) throw new Error('Invalid chapter');
-      setDraft(ch ? { title: ch.title, volumeName: ch.volume_name, content: ch.content || '', html: true, schedule: localSchedule(ch.scheduled_release) } : blank);
-      setStatus(ch?.status || 'draft'); if (cached) setLocalDraft(JSON.parse(cached)); setReady(true);
-    };
-    void load().catch(() => { if (active) setLoadError('Không thể tải bản thảo. Quay lại rồi mở chương để thử lại.'); });
-    return () => { active = false; };
-  }, [key]);
-  useEffect(() => {
-    if (!ready || !dirty.current) return;
-    const timer = setTimeout(() => { if (saved.current) return; void AsyncStorage.setItem(key, JSON.stringify(draft)).catch(() => setSaveError('Không thể lưu bản nháp trên máy. Hãy lưu lên máy chủ.')); }, 600);
-    return () => clearTimeout(timer);
-  }, [draft, ready, key]);
-  useEffect(() => () => { if (ready && dirty.current && !saved.current) void AsyncStorage.setItem(key, JSON.stringify(latest.current)).catch(() => {}); }, [key, ready]);
-  const html = () => draft.html ? draft.content : textHtml(draft.content);
-  const hasContent = !!plainText(html()).trim() || /<img\b/i.test(html());
-  const save = (target: 'draft' | 'published' | 'scheduled') => task.run(async () => {
-    let scheduledRelease: string | null = null;
-    if (target === 'scheduled') {
-      const date = new Date(draft.schedule);
-      if (!Number.isFinite(date.getTime()) || date.getTime() <= Date.now()) throw { response: { data: { error: 'Nhập thời gian trong tương lai, dạng 2026-12-20T20:00.' } } };
-      // Keep the same local datetime contract used by the web Studio.
-      scheduledRelease = draft.schedule.trim();
-    }
-    const { data } = await api.post('/chapters', { id: chapterId ? Number(chapterId) : undefined, novelId: Number(novelId), title: draft.title.trim(), volumeName: draft.volumeName.trim(), content: html(), status: target, scheduledRelease, source: 'save' });
-    saved.current = true; dirty.current = false; await AsyncStorage.removeItem(key);
-    router.replace({ pathname: '/studio/chapter/[novelId]', params: { novelId, chapterId: data.chapterId } } as any);
-    setStatus(data.status);
-  });
-  return <Screen title={chapterId ? 'Soạn thảo chương' : 'Chương mới'} error={loadError || task.error || saveError} loading={!ready && task.busy}>
-    {localDraft && <Card><Label>Có bản nháp trên thiết bị chưa gửi lên máy chủ.</Label><Row><Button title="Khôi phục bản nháp" onPress={() => { changeDraft(localDraft); setLocalDraft(null); }} /><Button title="Dùng bản máy chủ" onPress={() => { setLocalDraft(null); void AsyncStorage.removeItem(key); }} /></Row></Card>}
-    {ready && <><Label muted>Trạng thái: {status} · Bản nháp được tự lưu trên thiết bị.</Label>
-      <Field label="Tên tập" maxLength={100} value={draft.volumeName} editable={!task.busy} onChangeText={volumeName => changeDraft(previous => ({ ...previous, volumeName }))} /><Field label="Tiêu đề chương" maxLength={255} value={draft.title} editable={!task.busy} onChangeText={title => changeDraft(previous => ({ ...previous, title }))} />
-      <Button title="Xem trước" onPress={() => setPreview(true)} />
-      <RichEditor disabled={task.busy} value={html()} onChange={content => changeDraft(previous => ({ ...previous, content, html: true }))} />
-      <ImageUpload label="Chèn ảnh minh hoạ" onChange={url => changeDraft(previous => ({ ...previous, html: true, content: `${previous.html ? previous.content : textHtml(previous.content)}<figure><img src="${url.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}" /></figure>` }))} />
-      <Label muted>{plainText(draft.content).trim().split(/\s+/).filter(Boolean).length} từ</Label>
-      <Row><Button title="Lưu nháp" disabled={task.busy || !draft.title.trim() || !hasContent} onPress={() => void save('draft')} /><Button title={user?.roles.includes('admin') || status === 'published' ? 'Xuất bản / cập nhật' : 'Gửi kiểm duyệt'} disabled={task.busy || !draft.title.trim() || !hasContent} onPress={() => confirmAction('Gửi nội dung chương?', () => void save('published'))} /></Row>
-      <Field label="Lịch phát hành (giờ máy, YYYY-MM-DDTHH:mm)" value={draft.schedule} editable={!task.busy} onChangeText={schedule => changeDraft(previous => ({ ...previous, schedule }))} placeholder="2026-12-20T20:00" /><Button title="Gửi duyệt với lịch phát hành" disabled={task.busy || !draft.schedule || !draft.title.trim() || !hasContent} onPress={() => void save('scheduled')} />
-      {chapterId && <Button title="Lịch sử phiên bản" disabled={task.busy} onPress={() => void task.run(async () => setVersions((await api.get<Version[]>(`/chapters/${chapterId}/versions`)).data))} />}
-    </>}
-    <Sheet title="Xem trước nội dung" visible={preview} onClose={() => setPreview(false)}><Label large>{draft.title}</Label><RichContent html={html()} color={palette.text} /></Sheet>
-    <Sheet title="Lịch sử bản thảo" visible={versions !== null} onClose={() => { setVersions(null); setVersionPreview(null); }}><ErrorNotice message={task.error} />
-      {versionPreview && <Card><Label large>{versionPreview.title}</Label><RichContent html={versionPreview.content || ''} color={palette.text} /></Card>}
-      {versions?.map(v => <Card key={v.id}><Label>{v.title}</Label><Label muted>{v.createdAt} · {v.editorName} · {v.source}</Label><Row><Button title="Xem bản này" disabled={task.busy} onPress={() => void task.run(async () => setVersionPreview((await api.get(`/chapters/${chapterId}/versions/${v.id}`)).data))} /><Button title="Khôi phục" disabled={task.busy} onPress={() => confirmAction('Khôi phục phiên bản về bản nháp?', () => void task.run(async () => { const { data } = await api.post<Chapter>(`/chapters/${chapterId}/versions/${v.id}/restore`, { currentDraft: { title: draft.title, volumeName: draft.volumeName, content: html() } }); changeDraft({ title: data.title, volumeName: data.volume_name, content: data.content || '', html: true, schedule: '' }); setStatus('draft'); setVersions(null); }))} /></Row></Card>)}
-    </Sheet>
+const outcomes: Record<Chapter['status'], string> = { draft: 'Đã lưu bản nháp.', pending: 'Đã gửi chương vào hàng chờ duyệt.', scheduled: 'Đã lưu lịch đăng.', published: 'Đã cập nhật chương cho độc giả.' };
+
+export default function ChapterEditorScreen() {
+  return <AuthorGate><Editor /></AuthorGate>;
+}
+
+function Editor() {
+  const params = useLocalSearchParams<{ novelId: string; chapterId?: string; volume?: string }>();
+  const novelId = Number(params.novelId), chapterId = params.chapterId ? Number(params.chapterId) : undefined;
+  const router = useRouter();
+  const { user, hasRole } = useAuth();
+  const { showToast } = useToast();
+  const editor = useChapterDraft({ userId: user!.id, novelId, chapterId, volume: params.volume });
+  const [open, setOpen] = useState<'preview' | 'schedule' | 'history' | null>(null);
+  const { draft, chapter, change, busy } = editor;
+  const admin = hasRole('admin'), status = chapter?.status || 'draft';
+  const words = plainText(draft.content).trim().split(/\s+/).filter(Boolean).length;
+  const locked = busy || !!editor.recovered;
+  const save = async (intent: SaveIntent, release?: Date) => {
+    const saved = await editor.save(intent, release);
+    if (!saved) return;
+    setOpen(null);
+    showToast(intent === 'withdraw' ? 'Đã đưa chương về bản nháp.' : outcomes[saved.status]);
+    if (!chapterId) router.replace({ pathname: '/studio/chapter/[novelId]', params: { novelId, chapterId: saved.id } });
+  };
+  const insertImage = (url: string) => change({ content: `${draft.content}<figure><img src="${url.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}" /></figure>` });
+  if (!editor.ready) return <Screen title="Soạn chương" loading={busy} error={editor.error} onRefresh={() => void editor.load()} />;
+  return <Screen title={chapterId ? 'Sửa chương' : 'Chương mới'}>
+    {editor.recovered && <Card>
+      <Txt kind="strong">Trên máy còn bản chưa lưu của chương này.</Txt>
+      <Txt muted lines={3}>{plainText(editor.recovered.content).trim() || editor.recovered.title}</Txt>
+      <Actions><Button kind="primary" title="Viết tiếp bản trên máy" onPress={editor.takeRecovered} /><Button title="Bỏ bản này" onPress={editor.dropRecovered} /></Actions>
+    </Card>}
+    <Field label="Tên tập" maxLength={100} value={draft.volumeName} editable={!locked} onChangeText={volumeName => change({ volumeName })} />
+    <Field label="Tiêu đề chương" maxLength={255} value={draft.title} editable={!locked} onChangeText={title => change({ title })} />
+    <Facts items={[chapterStatus[status], `${words.toLocaleString('vi-VN')} từ`, editor.dirty ? 'Chưa lưu lên máy chủ' : chapter && 'Đã lưu', chapter?.scheduled_release && `Đăng lúc ${new Date(chapter.scheduled_release).toLocaleString('vi-VN')}`]} />
+    <RichEditor disabled={locked} value={draft.content} onChange={content => change({ content })} />
+    <ImageUpload label="Chèn ảnh" onChange={insertImage} />
+    <Notice message={open ? '' : editor.error} />
+    <Actions>
+      {(status === 'draft' || status === 'published') && <Button kind="primary" title={status === 'published' ? 'Cập nhật chương' : admin ? 'Xuất bản chương' : 'Gửi duyệt'} disabled={locked || !editor.hasContent} onPress={() => void save('publish')} />}
+      {status !== 'published' && <Button title={status === 'draft' ? 'Lưu nháp' : 'Lưu thay đổi'} disabled={locked || !editor.hasContent} onPress={() => void save('save')} />}
+      {status !== 'published' && <Button icon="clock" title={chapter?.scheduled_release ? 'Đổi lịch đăng' : 'Hẹn giờ đăng'} disabled={locked || !editor.hasContent} onPress={() => setOpen('schedule')} />}
+      {status !== 'draft' && <Button title={status === 'published' ? 'Ẩn về nháp' : 'Rút về nháp'} disabled={locked} onPress={() => confirmAction(status === 'published' ? 'Ẩn chương này khỏi độc giả?' : 'Rút chương về bản nháp?', 'Đưa về nháp', () => void save('withdraw'))} />}
+    </Actions>
+    <Actions>
+      <TextButton title="Xem trước" onPress={() => setOpen('preview')} />
+      {chapter && <TextButton title="Lịch sử phiên bản" disabled={locked} onPress={() => setOpen('history')} />}
+    </Actions>
+    <Sheet title="Xem trước" visible={open === 'preview'} onClose={() => setOpen(null)}><Txt kind="title">{draft.title}</Txt><RichContent html={draft.content} /></Sheet>
+    <ScheduleSheet visible={open === 'schedule'} current={chapter?.scheduled_release} busy={busy} error={editor.error} needsApproval={!admin} onClose={() => setOpen(null)} onSubmit={time => void save('schedule', time)} />
+    {chapter && <VersionHistory visible={open === 'history'} chapterId={chapter.id} draft={draft} onClose={() => setOpen(null)} onRestored={version => { editor.restored(version); setOpen(null); showToast('Đã khôi phục thành bản nháp.'); }} />}
   </Screen>;
 }

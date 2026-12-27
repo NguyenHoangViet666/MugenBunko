@@ -1,10 +1,19 @@
-import React from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { NovelRow } from '@/components/novel/NovelRow';
+import { List, Screen, Txt } from '@/components/ui';
+import { useResource } from '@/hooks/useResource';
 import api from '@/services/api/client';
-import { Button, Card, Label, Screen, useResource } from '@/components/common/Screen';
-import { Novel } from '@/types';
+import type { Novel } from '@/types';
+import { authorName } from '@/utils/novel';
+
+interface PublicCollection { name: string; description: string; ownerName: string; novels: Novel[] }
+
 export default function PublicCollectionScreen() {
-  const { shareId } = useLocalSearchParams<{ shareId: string }>(); const router = useRouter();
-  const r = useResource(async () => (await api.get<{ name: string; description: string; ownerName: string; novels: Novel[] }>(`/library/public/${encodeURIComponent(shareId)}`)).data, [shareId]);
-  return <Screen title={r.data?.name || 'Bộ sưu tập'} error={r.error} loading={r.loading} onRefresh={r.reload}><Label muted>{r.data?.ownerName}</Label><Label>{r.data?.description}</Label>{r.data?.novels.map(n => <Card key={n.id}><Label large>{n.title}</Label><Label muted>{n.author_name}</Label><Button title="Mở truyện" onPress={() => router.push(`/novel/${n.id}` as any)} /></Card>)}</Screen>;
+  const { shareId } = useLocalSearchParams<{ shareId: string }>();
+  const router = useRouter();
+  const { data, loading, error, reload } = useResource(async () => (await api.get<PublicCollection>(`/library/public/${encodeURIComponent(shareId)}`)).data, [shareId]);
+  return <Screen title={data?.name || 'Kệ sách'} loading={loading} error={error} onRefresh={() => void reload()}>
+    {data && <><Txt muted>{`Kệ của ${data.ownerName}, ${data.novels.length} truyện`}</Txt>{!!data.description && <Txt>{data.description}</Txt>}
+      <List>{data.novels.map(novel => <NovelRow key={novel.id} novel={novel} title={novel.title} lines={[authorName(novel), novel.genre]} onPress={() => router.push(`/novel/${novel.id}`)} />)}</List></>}
+  </Screen>;
 }

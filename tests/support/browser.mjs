@@ -105,9 +105,17 @@ export async function withBrowser({ artifacts, fixture: fixtureOptions }, work) 
             click: (label, within) => page.until(`(()=>{
                 const visible=e=>e.getClientRects().length>0;
                 const scope=${within ? `document.querySelector(${JSON.stringify(within)})` : "[...document.querySelectorAll('[aria-modal=true]')].filter(visible).at(-1)||document"};
-                const item=[...(scope?.querySelectorAll('button,a,[role=button],input[type=checkbox]')||[])].find(e=>visible(e)&&(e.textContent.trim()===${JSON.stringify(label)}||e.getAttribute('aria-label')===${JSON.stringify(label)}));
+                const item=[...(scope?.querySelectorAll('button,a,[role=button],[role=link],[role=tab],[role=radio],[role=checkbox],input[type=checkbox]')||[])].find(e=>visible(e)&&(e.textContent.trim()===${JSON.stringify(label)}||e.getAttribute('aria-label')===${JSON.stringify(label)}));
                 if(!item||item.disabled||item.getAttribute('aria-disabled')==='true')return false;
                 item.click();return true;})()`, `Missing enabled button: ${label}`),
+            /** Chạm ngón tay vào giữa một phần tử; iframe cách ly chỉ nhận con trỏ bằng cú chạm thật. */
+            tap: async selector => {
+                await page.wait(selector);
+                await send('Emulation.setTouchEmulationEnabled', { enabled: true }); await sleep(200);
+                const [x, y] = await page.eval(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2];})()`);
+                await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+                await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+            },
             press: async (key, { shift = false, ctrl = false } = {}) => {
                 const event = { key, code: key.length === 1 ? `Key${key.toUpperCase()}` : key, windowsVirtualKeyCode: keyCodes[key], modifiers: (shift ? 8 : 0) + (ctrl ? 2 : 0) };
                 await send('Input.dispatchKeyEvent', { type: 'keyDown', ...event, ...(key === 'Enter' ? { text: '\r', unmodifiedText: '\r' } : {}) });

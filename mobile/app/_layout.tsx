@@ -1,81 +1,36 @@
+import { useEffect } from 'react';
 import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { useEffect } from 'react';
-import { View, ActivityIndicator } from 'react-native';
-import 'react-native-reanimated';
-
-import { useColorScheme } from '@/components/useColorScheme';
+import { StatusBar } from 'expo-status-bar';
+import { Loading } from '@/components/ui';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
-import AuthScreen from '@/components/auth/AuthScreen';
-import { PreferencesProvider } from '@/context/PreferencesContext';
-import Colors from '@/constants/Colors';
+import { PreferencesProvider, useAppColorScheme } from '@/context/PreferencesContext';
+import { ToastProvider } from '@/context/ToastContext';
+import { fontFiles, usePalette } from '@/theme';
 
-export {
-  ErrorBoundary,
-} from 'expo-router';
+export { ErrorBoundary } from 'expo-router';
+export const unstable_settings = { initialRouteName: '(tabs)' };
 
-export const unstable_settings = {
-  initialRouteName: '(tabs)',
-};
-
-SplashScreen.preventAutoHideAsync();
+void SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-  const [loaded, error] = useFonts({
-    SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
-  });
-
-  useEffect(() => {
-    if (error) throw error;
-  }, [error]);
-
-  useEffect(() => {
-    if (loaded) {
-      SplashScreen.hideAsync();
-    }
-  }, [loaded]);
-
-  if (!loaded) {
-    return null;
-  }
-
-  return (
-    <PreferencesProvider><AuthProvider>
-      <RootLayoutNav />
-    </AuthProvider></PreferencesProvider>
-  );
+  const [loaded, error] = useFonts(fontFiles);
+  // Font hỏng thì app vẫn mở được bằng chữ mặc định của máy.
+  const ready = loaded || !!error;
+  useEffect(() => { if (ready) void SplashScreen.hideAsync(); }, [ready]);
+  if (!ready) return null;
+  return <PreferencesProvider><ToastProvider><AuthProvider><Navigation /></AuthProvider></ToastProvider></PreferencesProvider>;
 }
 
-function RootLayoutNav() {
-  const colorScheme = useColorScheme();
-  const colors = Colors[colorScheme];
-  const { user, isLoading } = useAuth();
-
-  if (isLoading) {
-    return (
-      <View style={{ flex: 1, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center' }}>
-        <ActivityIndicator size="large" color={colors.tint} />
-      </View>
-    );
-  }
-
-  // Auth Gate: Bắt buộc đăng nhập trước khi sử dụng app
-  if (!user) {
-    return (
-      <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-        <AuthScreen />
-      </ThemeProvider>
-    );
-  }
-
-  return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="novel/[id]" options={{ headerShown: false }} />
-        <Stack.Screen name="reader/[novelId]/[chapterIndex]" options={{ headerShown: false }} />
-      </Stack>
-    </ThemeProvider>
-  );
+function Navigation() {
+  const dark = useAppColorScheme() === 'dark';
+  const palette = usePalette();
+  const { isLoading } = useAuth();
+  const base = dark ? DarkTheme : DefaultTheme;
+  const theme = { ...base, colors: { ...base.colors, primary: palette.accent, background: palette.background, card: palette.card, text: palette.text, border: palette.border } };
+  return <ThemeProvider value={theme}>
+    <StatusBar style={dark ? 'light' : 'dark'} />
+    {isLoading ? <Loading /> : <Stack screenOptions={{ headerShown: false }} />}
+  </ThemeProvider>;
 }

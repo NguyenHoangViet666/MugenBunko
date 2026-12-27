@@ -4,8 +4,8 @@ import { Avatar } from '../../components/Avatar';
 import { Icons } from '../../components/Icons';
 import { useRemote } from '../../hooks/useRemote';
 import type { Comment, ForumPost, Review, User } from '../../types';
-import { calculateUserLevel } from '../../utils/levelHelper';
-import { timeAgo } from '../../utils/timeAgo';
+import { calculateUserLevel } from '../../../shared/levels';
+import { timeAgo } from '../../../shared/timeAgo';
 
 type Latest<T> = T & { novelId: number; novelTitle: string };
 const noPosts: ForumPost[] = [];

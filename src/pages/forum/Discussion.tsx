@@ -10,7 +10,7 @@ import { useFeedback } from '../../state/feedback';
 import { useSession } from '../../state/session';
 import { useSocial } from '../../state/social';
 import type { ForumComment, ForumPost } from '../../types';
-import { timeAgo } from '../../utils/timeAgo';
+import { timeAgo } from '../../../shared/timeAgo';
 import { PostText } from './PostText';
 
 interface DiscussionProps { post: ForumPost; onChange: (post: ForumPost) => void; canComment: boolean }

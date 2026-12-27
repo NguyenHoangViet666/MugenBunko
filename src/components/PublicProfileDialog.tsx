@@ -6,7 +6,7 @@ import { useSession } from '../state/session';
 import { useSocial } from '../state/social';
 import type { User } from '../types';
 import { formatDate } from '../utils/dateFormatter';
-import { roleNames } from '../utils/roles';
+import { roleNames } from '../../shared/roles';
 import { Avatar } from './Avatar';
 import { Dialog } from './Dialog';
 import { Icons } from './Icons';

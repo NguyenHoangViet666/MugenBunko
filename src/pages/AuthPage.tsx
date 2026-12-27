@@ -138,7 +138,7 @@ export default function AuthPage({ mode, returnTo }: { mode: AuthMode; returnTo:
                 </form>
                 <p className="auth-after-form">{register ? 'Muốn viết truyện? Bạn có thể đăng ký quyền tác giả trong hồ sơ sau khi tạo tài khoản.' : 'Tủ sách và tiến độ đọc sẽ được đồng bộ khi bạn đăng nhập.'}</p>
                 </>}
-                <footer className="auth-form-footer"><span>© {new Date().getFullYear()} MugenBunko</span><Link to={paths.rules} target="_blank" rel="noopener noreferrer" aria-label="Quy định cộng đồng (mở tab mới)">Quy định cộng đồng ↗</Link><a href="#/about">Về MugenBunko</a></footer>
+                <footer className="auth-form-footer"><span>© {new Date().getFullYear()} MugenBunko</span><Link to={paths.rules} target="_blank" rel="noopener noreferrer" aria-label="Quy định cộng đồng (mở tab mới)">Quy định cộng đồng ↗</Link><Link to={paths.about}>Về MugenBunko</Link></footer>
             </div></section>
         </main>
     </div>;

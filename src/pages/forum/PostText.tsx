@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { paths } from '../../app/paths';
-import { parseText } from './postContent';
+import { parseText } from '../../../shared/forum';
 
 export function PostText({ source }: { source: string }) {
     return <>{parseText(source).map((part, index) => {

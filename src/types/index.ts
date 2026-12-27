@@ -1,4 +1,6 @@
-export type UserRole = 'reader' | 'author' | 'moderator' | 'admin';
+import type { UserRole } from '../../shared/roles';
+
+export type { UserRole };
 export type UserStatus = 'active' | 'suspended';
 export type AuthorRequestStatus = 'pending' | 'approved' | 'rejected' | 'null' | null;
 
@@ -194,13 +196,4 @@ export interface Rule {
     order_index: number;
     created_at?: string;
     updated_at?: string;
-}
-
-export interface LevelInfo {
-    level: number;
-    tierName: string;
-    currentXpInTier: number;
-    nextTierXpNeeded: number;
-    progressPercentage: number;
-    className: string;
 }

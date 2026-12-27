@@ -8,7 +8,7 @@ import { useDebounced } from '../../hooks/useDebounced';
 import { useRemote } from '../../hooks/useRemote';
 import { useSession } from '../../state/session';
 import type { ForumPost } from '../../types';
-import { channels } from './categories';
+import { channels } from '../../../shared/forum';
 import { Composer } from './Composer';
 import { ForumAside } from './ForumAside';
 import type { ForumStats } from './ForumAside';

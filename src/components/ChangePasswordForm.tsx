@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import NewPasswordFields from './NewPasswordFields';
-import { passwordError } from '../utils/passwordPolicy';
+import { passwordError } from '../../shared/passwordPolicy';
 import '../styles/auth.css';
 
 export default function ChangePasswordForm({ email, changePassword }: { email?: string | null; changePassword: (currentPassword: string, newPassword: string) => Promise<void> }) {

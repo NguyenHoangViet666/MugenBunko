@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Dialog } from '../../components/Dialog';
 import { Icons } from '../../components/Icons';
-import { splitImages } from './postContent';
+import { splitImages } from '../../../shared/forum';
 import { PostImages } from './PostImages';
 import { PostText } from './PostText';
 

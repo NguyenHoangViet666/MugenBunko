@@ -1,194 +1,154 @@
-import React, { createContext, useContext, useState, useEffect, useCallback, useRef, ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { clearAuthToken, getAuthToken, setAuthToken } from '@/services/storage/authToken';
-import apiClient, { setUnauthorizedHandler } from '@/services/api/client';
 import { AppState, Platform } from 'react-native';
-import { initializeSocket, disconnectSocket } from '@/services/socket/socketClient';
-import { User } from '@/types';
+import { useRouter } from 'expo-router';
+import api, { setUnauthorizedHandler } from '@/services/api/client';
+import { disconnectSocket, initializeSocket } from '@/services/socket/socketClient';
+import { clearAuthToken, getAuthToken, setAuthToken } from '@/services/storage/authToken';
+import { adoptGuestProgress } from '@/services/storage/readingProgress';
+import type { User, UserRole } from '@/types';
+import { useToast } from './ToastContext';
 
-interface AuthContextType {
+const SESSION_KEY = 'mugen_session';
+const web = Platform.OS === 'web';
+
+export interface RegisterFields { username: string; displayname: string; email: string; password: string; otp: string }
+
+interface Auth {
   user: User | null;
+  /** 'cookie' khi chạy trên web: trình duyệt giữ phiên trong cookie HttpOnly. */
   token: string | null;
   isLoading: boolean;
-  login: (username: string, password: string) => Promise<{ success: boolean; error?: string }>;
-  sendOtp: (email: string) => Promise<{ success: boolean; message?: string; error?: string; devOtp?: string }>;
-  register: (
-    username: string,
-    displayname: string,
-    password: string,
-    email: string,
-    otp: string
-  ) => Promise<{ success: boolean; error?: string }>;
-  updateProfile: (displayname: string, bio: string) => Promise<void>;
+  hasRole: (...roles: UserRole[]) => boolean;
+  /** Các hàm dưới ném lỗi để màn hình gọi tự hiện câu báo. */
+  login: (username: string, password: string) => Promise<void>;
+  register: (fields: RegisterFields) => Promise<void>;
+  sendRegistrationOtp: (email: string) => Promise<string | undefined>;
+  requestPasswordReset: (email: string) => Promise<{ message: string; devOtp?: string }>;
+  resetPassword: (email: string, otp: string, newPassword: string) => Promise<string>;
+  changePassword: (currentPassword: string, newPassword: string) => Promise<string>;
+  updateProfile: (fields: { displayname: string; bio: string; avatarSeed: string }) => Promise<void>;
+  updateUser: (user: User) => Promise<void>;
   refreshUser: () => Promise<User | null>;
+  /** Lưu hoặc bỏ khỏi tủ sách; khách thì được mời đăng nhập. */
+  toggleBookmark: (novelId: number) => Promise<void>;
   logout: () => Promise<void>;
 }
+const AuthContext = createContext<Auth | null>(null);
 
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
-
-export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const router = useRouter();
+  const { showToast } = useToast();
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isLoading, setIsLoading] = useState(true);
+  const current = useRef<User | null>(null);
 
-  const activeUser = useRef(user);
-  activeUser.current = user;
-  const refreshUser = useCallback(async () => {
-    const id = activeUser.current?.id;
-    if (!id) return null;
-    const { data } = await apiClient.get<{ user: User }>(`/auth/refresh/${id}`);
-    if (activeUser.current?.id !== id) return null;
-    await AsyncStorage.setItem('mugen_session', JSON.stringify(data.user));
-    if (activeUser.current?.id !== id) return null;
-    setUser(data.user); return data.user;
+  const updateUser = useCallback(async (next: User) => {
+    current.current = next;
+    setUser(next);
+    await AsyncStorage.setItem(SESSION_KEY, JSON.stringify(next));
   }, []);
+  const forgetUser = useCallback(async () => {
+    current.current = null;
+    setUser(null); setToken(null);
+    await clearAuthToken();
+    await AsyncStorage.removeItem(SESSION_KEY);
+  }, []);
+  const enter = useCallback(async (data: { user: User; token: string }) => {
+    if (!web) await setAuthToken(data.token);
+    await updateUser(data.user);
+    setToken(web ? 'cookie' : data.token);
+    await adoptGuestProgress(data.user.id).catch(() => {});
+  }, [updateUser]);
+  const refreshUser = useCallback(async () => {
+    const id = current.current?.id;
+    if (!id) return null;
+    const { data } = await api.get<{ user: User }>(`/auth/refresh/${id}`);
+    if (current.current?.id !== id) return null;
+    await updateUser(data.user);
+    return data.user;
+  }, [updateUser]);
+
+  useEffect(() => {
+    setUnauthorizedHandler(() => {
+      if (!current.current) return;
+      current.current = null;
+      setUser(null); setToken(null);
+      showToast('Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.');
+    });
+    return () => setUnauthorizedHandler(null);
+  }, [showToast]);
+
+  useEffect(() => {
+    const restore = async () => {
+      try {
+        const [stored, session] = await Promise.all([getAuthToken(), AsyncStorage.getItem(SESSION_KEY)]);
+        if (!session || (!stored && !web)) return;
+        let saved: User = JSON.parse(session);
+        if (web && stored) {
+          // Bản cũ để token trong localStorage: đổi lấy cookie rồi xóa đi.
+          saved = (await api.get<{ user: User }>(`/auth/refresh/${saved.id}`)).data.user;
+          await clearAuthToken();
+        }
+        await updateUser(saved);
+        setToken(web ? 'cookie' : stored);
+      } catch { /* Không khôi phục được phiên thì mở app như khách. */ }
+      finally { setIsLoading(false); }
+    };
+    void restore();
+  }, [updateUser]);
+
   useEffect(() => {
     if (!token) return;
     initializeSocket(token);
-    void refreshUser().catch(() => {});
-    const subscription = AppState.addEventListener('change', state => { if (state === 'active') void refreshUser().catch(() => {}); });
+    const refresh = () => void refreshUser().catch(() => {});
+    refresh();
+    const subscription = AppState.addEventListener('change', state => { if (state === 'active') refresh(); });
     return () => { subscription.remove(); disconnectSocket(); };
   }, [token, refreshUser]);
 
-  // Register unauthorized listener to handle token expiry gracefully
-  useEffect(() => {
-    setUnauthorizedHandler(() => {
-      setUser(null);
-      setToken(null);
-    });
-    return () => setUnauthorizedHandler(null);
-  }, []);
-
-  // Load session on startup
-  useEffect(() => {
-    const loadStoredAuth = async () => {
-      try {
-        const storedToken = await getAuthToken();
-        const storedUser = await AsyncStorage.getItem('mugen_session');
-
-        if (storedUser && (storedToken || Platform.OS === 'web')) {
-          let restored = JSON.parse(storedUser);
-          if (Platform.OS === 'web' && storedToken) {
-            restored = (await apiClient.get(`/auth/refresh/${restored.id}`)).data.user;
-            await clearAuthToken();
-          }
-          setToken(Platform.OS === 'web' ? 'cookie' : storedToken);
-          setUser(restored);
-        }
-      } catch (e) {
-        console.warn('Lỗi đọc session từ AsyncStorage:', e);
-      } finally {
-        setIsLoading(false);
+  const value = useMemo<Auth>(() => ({
+    user, token, isLoading, updateUser, refreshUser,
+    hasRole: (...roles) => Boolean(user?.roles.some(role => roles.includes(role))),
+    login: async (username, password) => enter((await api.post('/auth/login', { username: username.trim(), password })).data),
+    register: async fields => enter((await api.post('/auth/register', {
+      ...fields, username: fields.username.trim().toLowerCase(), displayname: fields.displayname.trim(), email: fields.email.trim(), role: 'reader',
+    })).data),
+    sendRegistrationOtp: async email => (await api.post<{ devOtp?: string }>('/auth/send-otp', { email: email.trim() })).data.devOtp,
+    requestPasswordReset: async email => (await api.post('/auth/forgot-password', { email: email.trim() })).data,
+    resetPassword: async (email, otp, newPassword) => {
+      const { data } = await api.post<{ message: string }>('/auth/reset-password', { email: email.trim(), otp, newPassword });
+      await forgetUser();
+      return data.message;
+    },
+    changePassword: async (currentPassword, newPassword) => {
+      const { data } = await api.post<{ message: string }>('/auth/change-password', { currentPassword, newPassword });
+      // Máy chủ thu hồi mọi phiên cũ, kể cả phiên này.
+      await forgetUser();
+      return data.message;
+    },
+    updateProfile: async fields => updateUser((await api.post<{ user: User }>('/auth/update-profile', fields)).data.user),
+    toggleBookmark: async novelId => {
+      if (!user) { router.push('/login'); return; }
+      const { data } = await api.post<{ user: User }>(`/novels/${novelId}/bookmark`, {});
+      await updateUser({ ...user, ...data.user });
+      showToast(data.user.bookmarks.includes(novelId) ? 'Đã lưu vào tủ sách.' : 'Đã bỏ khỏi tủ sách.');
+    },
+    logout: async () => {
+      try { await api.post('/auth/logout'); }
+      catch (error) {
+        const response = (error as { response?: { status?: number; data?: { code?: string } } }).response;
+        if (response?.status !== 401 && response?.data?.code !== 'ACCOUNT_SUSPENDED') throw error;
       }
-    };
+      await forgetUser();
+    },
+  }), [user, token, isLoading, enter, forgetUser, updateUser, refreshUser, router, showToast]);
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
 
-    loadStoredAuth();
-  }, []);
-
-  const login = async (username: string, password: string): Promise<{ success: boolean; error?: string }> => {
-    try {
-      const response = await apiClient.post('/auth/login', { username, password });
-      const { user: userData, token: userToken } = response.data;
-
-      if (userData && userToken) {
-        await setAuthToken(userToken);
-        await AsyncStorage.setItem('mugen_session', JSON.stringify(userData));
-        setUser(userData);
-        setToken(Platform.OS === 'web' ? 'cookie' : userToken);
-        return { success: true };
-      }
-      return { success: false, error: 'Dữ liệu đăng nhập không hợp lệ!' };
-    } catch (err: any) {
-      const msg = err.response?.data?.error || 'Sai tên đăng nhập hoặc mật khẩu!';
-      return { success: false, error: msg };
-    }
-  };
-
-  const sendOtp = async (email: string): Promise<{ success: boolean; message?: string; error?: string; devOtp?: string }> => {
-    try {
-      const response = await apiClient.post('/auth/send-otp', { email });
-      return {
-        success: true,
-        message: response.data?.message || 'Mã OTP đã được gửi!',
-        devOtp: response.data?.devOtp,
-      };
-    } catch (err: any) {
-      const msg = err.response?.data?.error || 'Không thể gửi mã OTP!';
-      return { success: false, error: msg };
-    }
-  };
-
-  const register = async (
-    username: string,
-    displayname: string,
-    password: string,
-    email: string,
-    otp: string
-  ): Promise<{ success: boolean; error?: string }> => {
-    try {
-      const response = await apiClient.post('/auth/register', {
-        username,
-        displayname,
-        password,
-        email,
-        otp,
-        role: 'reader',
-      });
-
-      if (response.data?.success) {
-        const { user: userData, token: userToken } = response.data;
-        if (userData && userToken) {
-          await setAuthToken(userToken);
-          await AsyncStorage.setItem('mugen_session', JSON.stringify(userData));
-          setUser(userData);
-          setToken(Platform.OS === 'web' ? 'cookie' : userToken);
-        }
-        return { success: true };
-      }
-      return { success: false, error: response.data?.error || 'Đăng ký thất bại!' };
-    } catch (err: any) {
-      const msg = err.response?.data?.error || 'Lỗi khi đăng ký tài khoản!';
-      return { success: false, error: msg };
-    }
-  };
-
-  const updateProfile = async (displayname: string, bio: string) => {
-    const { data } = await apiClient.post('/auth/update-profile', { displayname, bio, avatarSeed: user?.avatarSeed || '' });
-    await AsyncStorage.setItem('mugen_session', JSON.stringify(data.user));
-    setUser(data.user);
-  };
-
-  const logout = async () => {
-    try {
-      await apiClient.post('/auth/logout');
-    } catch (error: any) {
-      if (error.response?.status !== 401 && error.response?.data?.code !== 'ACCOUNT_SUSPENDED') {
-        throw error;
-      }
-    }
-    try {
-      setUser(null);
-      setToken(null);
-      await clearAuthToken();
-      await AsyncStorage.removeItem('mugen_session');
-    } catch (e) {
-      console.warn('Lỗi đăng xuất:', e);
-    }
-  };
-
-  return (
-    <AuthContext.Provider value={{ user, token, isLoading, login, sendOtp, register, logout, updateProfile, refreshUser }}>
-      {children}
-    </AuthContext.Provider>
-  );
-};
-
-export const useAuth = (): AuthContextType => {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
-  return context;
-};
-
-export default AuthContext;
+export function useAuth(): Auth {
+  const value = useContext(AuthContext);
+  if (!value) throw new Error('useAuth phải nằm trong AuthProvider');
+  return value;
+}

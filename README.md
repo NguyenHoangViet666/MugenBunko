@@ -51,7 +51,7 @@
 ### Tài khoản và độc giả
 
 - Đăng ký bằng email và OTP; đăng nhập bằng tên tài khoản hoặc email. Web có trang đăng nhập, đăng ký và quên mật khẩu riêng, giữ trang đích sau khi xác thực.
-- Khôi phục mật khẩu bằng OTP email; đổi mật khẩu chủ động trong hồ sơ. Đổi thành công yêu cầu đăng nhập lại trên các thiết bị.
+- Khôi phục mật khẩu bằng OTP email; đổi mật khẩu chủ động khi đang đăng nhập. Web và mobile đều có hai luồng này; đổi thành công yêu cầu đăng nhập lại trên các thiết bị.
 - Khám phá, tìm kiếm và lọc truyện; xem chi tiết, thể loại, thẻ, mục lục theo tập và đánh giá.
 - Reader tùy chỉnh nền, font, cỡ chữ và giãn dòng; chuyển chương, lưu vị trí theo đoạn và đồng bộ tiến độ theo tài khoản. Vị trí chưa gửi được sẽ thử đồng bộ khi có mạng.
 - Tủ sách, lịch sử đọc, bookmark và bộ sưu tập công khai/riêng tư có liên kết chia sẻ. Trang chủ có lối tiếp tục tác phẩm đang đọc.
@@ -76,7 +76,7 @@
 - Bộ quy định mặc định gồm **25 điều**; trang đọc có mục lục, tìm kiếm không dấu và liên kết đến từng điều. Admin soạn nháp, xem trước và chủ động công bố.
 - Bầu chọn mod gồm ứng cử/đề cử có đồng ý, kiểm tra hồ sơ, phiếu cộng đồng, đánh giá hội đồng, chốt kết quả, khiếu nại và bổ nhiệm theo nhiệm kỳ.
 
-Ứng dụng mobile có Reader, tủ sách, bộ sưu tập, cộng đồng, Studio và các màn hình quản lý theo vai trò. Chi tiết cách chạy và phạm vi từng luồng ở [mobile/README.md](mobile/README.md). Các biểu mẫu quên/đổi mật khẩu mới được triển khai trên web; mobile dùng chung backend xác thực.
+Ứng dụng mobile có đủ các phần trên: đọc truyện, tủ sách, bộ sưu tập, cộng đồng, Studio, bầu chọn mod và các màn hình quản lý theo vai trò. Khách đọc được truyện mà không cần đăng nhập; đăng nhập sau thì vị trí đọc chuyển vào tài khoản. Chi tiết cách chạy và phạm vi từng luồng ở [mobile/README.md](mobile/README.md).
 
 ## 2. Kiến trúc và công nghệ
 
@@ -91,7 +91,7 @@ Backend là một ứng dụng Express chia theo module nghiệp vụ. Khi build
 
 | Thành phần | Công nghệ trong repository |
 | --- | --- |
-| Web | React 19.2, Vite 8, TypeScript 6, CSS thuần |
+| Web | React 19.2, React Router 8, Vite 8, TypeScript 6, CSS thuần |
 | Mobile | Expo SDK 57, React Native 0.86, Expo Router, TypeScript 6 |
 | Backend | Node.js 24, Express 4, TypeScript 5, `tsx` |
 | Cơ sở dữ liệu | MySQL 8.4+, `mysql2/promise`, connection pool; Compose dùng MySQL 8.4 |
@@ -100,7 +100,7 @@ Backend là một ứng dụng Express chia theo module nghiệp vụ. Khi build
 | Email và ảnh | Nodemailer qua SMTP; Cloudinary hoặc thư mục upload cục bộ |
 | Đóng gói và kiểm thử | Docker Compose, Node test runner, kiểm thử trình duyệt qua Chromium/Edge headless |
 
-Web điều hướng bằng URL hash trong `src/App.tsx` (ví dụ `#/login`), còn mobile dùng Expo Router. Phiên bản dependency cụ thể được khóa trong ba file `package-lock.json`.
+Web dùng đường dẫn thật qua React Router (ví dụ `/novel/1`); danh sách trang ở `src/App.tsx`, mọi đường dẫn tạo từ `src/app/paths.ts`. Link kiểu cũ `/#/novel/1` tự chuyển sang đường dẫn mới. Mobile dùng Expo Router. Những quy tắc hai bên phải giống nhau (vai trò, cấp độ, điều kiện mật khẩu, bìa vẽ tự động, định dạng bài viết) nằm trong `shared/`. Phiên bản dependency cụ thể được khóa trong ba file `package-lock.json`.
 
 ## 3. Cài đặt và chạy local
 
@@ -207,15 +207,15 @@ Nếu thử local khi chưa có SMTP, chủ động đặt `DEV_OTP=true`: web h
 
 Mẫu thư tại [server/emails/registrationOtp.ts](server/emails/registrationOtp.ts) gồm email xác thực, mã khôi phục và thông báo đổi mật khẩu, với HTML mang thương hiệu MugenBunko và bản text dự phòng. Có thể sửa bố cục/nội dung và tên hiển thị người gửi; địa chỉ gửi phụ thuộc tài khoản SMTP. Thư không tải ảnh/font ngoài, không chèn OTP vào tiêu đề và không gửi mật khẩu. Mẫu mới áp dụng cho email gửi sau khi cập nhật.
 
-### Luồng tài khoản trên web
+### Luồng tài khoản
 
-| Chức năng | Vị trí / API |
+| Chức năng | Đường dẫn (web và mobile) / API |
 | --- | --- |
-| Đăng nhập | `#/login` → `POST /api/auth/login` |
-| Đăng ký | `#/register` → `POST /api/auth/send-otp`, `POST /api/auth/register` |
-| Quên mật khẩu | `#/forgot-password` → `POST /api/auth/forgot-password` |
+| Đăng nhập | `/login` → `POST /api/auth/login` |
+| Đăng ký | `/register` → `POST /api/auth/send-otp`, `POST /api/auth/register` |
+| Quên mật khẩu | `/forgot-password` → `POST /api/auth/forgot-password` |
 | Đặt lại mật khẩu | Nhập email, OTP và mật khẩu mới → `POST /api/auth/reset-password` |
-| Đổi mật khẩu chủ động | Hồ sơ → Thông tin cơ bản → Mật khẩu & bảo mật → `POST /api/auth/change-password` |
+| Đổi mật khẩu chủ động | Web: Hồ sơ → Thông tin cơ bản → Mật khẩu & bảo mật. Mobile: Cá nhân → Cài đặt → Đổi mật khẩu → `POST /api/auth/change-password` |
 
 OTP gồm **6 chữ số**, có hiệu lực **5 phút**, chờ **60 giây** trước khi gửi lại và tối đa **5 lần thử sai** cho mỗi mã. Mã đăng ký và khôi phục có mục đích riêng, không dùng thay nhau. Mật khẩu mới cần ít nhất 8 ký tự, có chữ hoa ASCII, chữ số và ký tự đặc biệt, tối đa 72 byte UTF-8; không được trùng mật khẩu hiện tại khi đổi/đặt lại.
 
@@ -328,12 +328,16 @@ Nếu chuyển từ cách chạy dùng thư mục `server/uploads`, sao chép �
 
 ```text
 MugenBunko/
-├── src/                      # React web, điều hướng hash trong App.tsx
-│   ├── components/           # Biểu mẫu, reader/editor, thành phần dùng chung
-│   ├── pages/                # Home, Reader, Studio, cộng đồng, quản trị
-│   ├── hooks/                # Đồng bộ, bản nháp, chuyển động, quy định
-│   ├── styles/               # CSS theo chức năng; design system ở index.css
-│   └── utils/                # Tiến độ, xác thực, mật khẩu và tiện ích
+├── src/                      # React web
+│   ├── App.tsx               # Danh sách trang, mỗi trang tải riêng khi mở
+│   ├── app/                  # Khung trang, đường dẫn, chặn theo vai trò
+│   ├── api/                  # Gọi API và tải ảnh
+│   ├── state/                # Phiên, giao diện, tiến độ đọc, bạn bè, thông báo
+│   ├── pages/                # Mỗi trang tự lo dữ liệu của mình
+│   ├── components/           # Thành phần dùng chung
+│   ├── hooks/                # Tải dữ liệu, đồng bộ, chuyển động
+│   ├── styles/               # Mỗi vùng một file; màu, chữ, khoảng cách ở tokens.css
+│   └── utils/                # Tiến độ, bản nháp và tiện ích
 ├── server/                   # Express API và Socket.IO
 │   ├── routes/               # auth, passwords, reader, library, elections...
 │   ├── middleware/           # Xác thực, phân quyền, bảo mật, log
@@ -344,7 +348,7 @@ MugenBunko/
 │   ├── migrateProduction.ts  # Migration tách khỏi startup production
 │   └── .env.example          # Mẫu cấu hình local, không chứa secret thật
 ├── mobile/                   # Expo / React Native; có README riêng
-├── shared/                   # Hợp đồng/nhãn bầu chọn dùng chung
+├── shared/                   # Quy tắc và nhãn dùng chung cho web, mobile và server
 ├── tests/                    # Unit và kiểm thử trình duyệt
 ├── docs/                     # Hướng dẫn vận hành và kế hoạch cộng đồng
 ├── artifacts/                # ERD, báo cáo kiểm thử, script dựng tài liệu

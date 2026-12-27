@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { passwordChecks } from '../utils/passwordPolicy';
+import { passwordChecks } from '../../shared/passwordPolicy';
 
 export default function NewPasswordFields({ prefix, password, confirmation, onPassword, onConfirmation }: {
     prefix: string; password: string; confirmation: string; onPassword: (value: string) => void; onConfirmation: (value: string) => void;
