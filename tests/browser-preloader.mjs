@@ -4,6 +4,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { spawn } from 'node:child_process';
 import { startFixture } from '../server/dist/tests/fixture.js';
+import { browserPath, desktopPointer } from './support/browser.mjs';
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 async function until(work, message, timeout = 20000) {
@@ -41,8 +42,8 @@ const waitSelector = async (sid, selector) => {
 };
 
 try {
-    const edge = process.env.UPGRADE_BROWSER_PATH || 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
-    browser = spawn(edge, ['--headless=new', '--disable-gpu', '--disable-extensions', '--no-sandbox', '--no-first-run', '--disable-background-networking', '--remote-debugging-port=0', `--user-data-dir=${profile}`], { windowsHide: true, stdio: 'ignore' });
+    const edge = browserPath();
+    browser = spawn(edge, ['--headless=new', desktopPointer, '--disable-gpu', '--disable-extensions', '--no-sandbox', '--no-first-run', '--disable-background-networking', '--remote-debugging-port=0', `--user-data-dir=${profile}`], { windowsHide: true, stdio: 'ignore' });
     let spawnError;
     browser.on('error', error => { spawnError = error; });
     const port = await until(async () => {
