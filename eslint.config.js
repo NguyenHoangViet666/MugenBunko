@@ -22,4 +22,9 @@ export default defineConfig([
     files: ['server/**/*.js', 'tests/**/*.mjs', 'mobile/scripts/**/*.mjs'],
     languageOptions: { globals: globals.node },
   },
+  {
+    // k6 tự cấp các biến này khi chạy kịch bản tải.
+    files: ['tests/load/**/*.k6.js'],
+    languageOptions: { globals: { __ENV: 'readonly', __VU: 'readonly', __ITER: 'readonly' } },
+  },
 ])

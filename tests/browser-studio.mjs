@@ -4,6 +4,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { spawn } from 'node:child_process';
 import { startFixture } from '../server/dist/tests/fixture.js';
+import { browserPath, desktopPointer, startupFinished } from './support/browser.mjs';
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 async function until(work, message, timeout = 20000) {
@@ -32,7 +33,7 @@ const evaluate = async (sessionId, expression) => {
     return result.result.value;
 };
 const waitSelector = async (sid, selector) => {
-    try { await until(() => evaluate(sid, `Boolean(document.querySelector(${JSON.stringify(selector)}))`), `Missing ${selector}`); }
+    try { await until(() => evaluate(sid, `${startupFinished} && Boolean(document.querySelector(${JSON.stringify(selector)}))`), `Missing ${selector}`); }
     catch (error) {
         const body = await evaluate(sid, "document.body.innerText.slice(0,1200)").catch(() => 'Page unresponsive');
         throw new Error(`${error.message}\nPage content: ${body}\nRuntime exceptions: ${JSON.stringify(exceptions)}`, { cause: error });
@@ -42,8 +43,8 @@ const clickText = (sid, text) => evaluate(sid, `(() => { const scope = document.
 const setValue = (sid, selector, value) => evaluate(sid, `(() => { const element = document.querySelector(${JSON.stringify(selector)}); if (!element) throw Error('Missing field'); const proto = element.tagName === 'SELECT' ? HTMLSelectElement.prototype : element.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype; Object.getOwnPropertyDescriptor(proto,'value').set.call(element,${JSON.stringify(value)}); element.dispatchEvent(new Event(element.tagName === 'SELECT' ? 'change' : 'input',{bubbles:true})); return true; })()`);
 
 try {
-    const edge = process.env.UPGRADE_BROWSER_PATH || 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
-    browser = spawn(edge, ['--headless=new', '--disable-gpu', '--disable-extensions', '--no-sandbox', '--no-first-run', '--disable-background-networking', '--remote-debugging-port=0', `--user-data-dir=${profile}`], { windowsHide: true, stdio: 'ignore' });
+    const edge = browserPath();
+    browser = spawn(edge, ['--headless=new', desktopPointer, '--disable-gpu', '--disable-extensions', '--no-sandbox', '--no-first-run', '--disable-background-networking', '--remote-debugging-port=0', `--user-data-dir=${profile}`], { windowsHide: true, stdio: 'ignore' });
     let spawnError;
     browser.on('error', error => { spawnError = error; });
     const port = await until(async () => {

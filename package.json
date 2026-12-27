@@ -16,6 +16,7 @@
     "check:smtp": "npm --prefix server run check:smtp",
     "lint": "eslint .",
     "preview": "vite preview",
+    "test:browser": "npm run build && npm --prefix server run build && node tests/support/run-browser.mjs",
     "test:upgrades": "node --test tests/readingProgress.test.ts && npm --prefix server run test:upgrades",
     "test:upgrades:browser": "npm run build && npm --prefix server run build && node tests/browser-upgrades.mjs",
     "test:studio": "npm --prefix server run build && node --test server/dist/tests/studio.test.js",

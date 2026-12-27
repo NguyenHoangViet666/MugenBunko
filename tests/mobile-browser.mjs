@@ -4,6 +4,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { spawn } from 'node:child_process';
 import { startFixture } from '../server/dist/tests/fixture.js';
+import { browserPath, desktopPointer } from './support/browser.mjs';
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 async function until(work, message, timeout = 20000) {
@@ -53,8 +54,8 @@ try {
     const bundleDirectory = path.resolve('mobile/dist/_expo/static/js/web');
     const bundles = await fs.readdir(bundleDirectory);
     assert.ok((await Promise.all(bundles.filter(name => name.endsWith('.js')).map(name => fs.readFile(path.join(bundleDirectory, name), 'utf8')))).some(bundle => bundle.includes(fixture.url)), 'Export did not embed the current test API URL');
-    const edge = process.env.UPGRADE_BROWSER_PATH || 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
-    browser = spawn(edge, ['--headless=new', '--disable-gpu', '--disable-extensions', '--no-sandbox', '--no-first-run', '--disable-background-networking', '--remote-debugging-port=0', `--user-data-dir=${profile}`], { windowsHide: true, stdio: 'ignore' });
+    const edge = browserPath();
+    browser = spawn(edge, ['--headless=new', desktopPointer, '--disable-gpu', '--disable-extensions', '--no-sandbox', '--no-first-run', '--disable-background-networking', '--remote-debugging-port=0', `--user-data-dir=${profile}`], { windowsHide: true, stdio: 'ignore' });
     let spawnError;
     browser.on('error', error => { spawnError = error; });
     const port = await until(async () => {

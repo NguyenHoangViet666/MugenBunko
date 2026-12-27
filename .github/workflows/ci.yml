@@ -1,0 +1,97 @@
+name: CI
+
+on:
+  push:
+    branches: [main, 'refactor/**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Chỉ là MySQL dùng một lần của CI, không phải tài khoản thật.
+  DB_HOST: 127.0.0.1
+  DB_PORT: '33306'
+  DB_USER: root
+  DB_PASSWORD: ci_fixture_only
+  TEST_DB_HOST: 127.0.0.1
+  TEST_DB_PORT: '33306'
+  TEST_DB_USER: root
+  TEST_DB_PASSWORD: ci_fixture_only
+  REDIS_URL: ''
+  SMTP_USER: ''
+  SMTP_PASS: ''
+
+jobs:
+  static:
+    name: Kiểu, lint và build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            server/package-lock.json
+            mobile/package-lock.json
+      - run: npm ci && npm --prefix server ci && npm --prefix mobile ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm --prefix mobile run typecheck
+      - run: npm run build
+      - run: npm --prefix server run build
+      - name: Test không cần trình duyệt
+        run: node --test tests/authNavigation.test.ts tests/readingProgress.test.ts tests/mobile-content.test.ts tests/mobile-dependencies.test.mjs
+
+  server:
+    name: Backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services: &mysql
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci_fixture_only
+          MYSQL_ROOT_HOST: '%'
+        ports: ['33306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h127.0.0.1 --silent"
+          --health-interval=5s --health-timeout=5s --health-retries=24 --health-start-period=20s
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with: { node-version: '24', cache: npm, cache-dependency-path: server/package-lock.json }
+      - run: npm --prefix server ci && npm --prefix server run build
+      - run: chmod +x server/tests/tools/mysqldump-ci.sh
+      - run: node --test --test-concurrency=1 server/dist/tests/*.test.js
+        env:
+          MYSQLDUMP_PATH: ${{ github.workspace }}/server/tests/tools/mysqldump-ci.sh
+          MYSQL_TEST_CONTAINER: ${{ job.services.mysql.id }}
+
+  browser:
+    name: Trình duyệt
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services: *mysql
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            server/package-lock.json
+      - run: npm ci && npm --prefix server ci
+      - run: npm run test:browser

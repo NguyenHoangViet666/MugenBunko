@@ -4,6 +4,7 @@ import path from "node:path";
 import os from "node:os";
 import { spawn } from "node:child_process";
 import { startFixture, seedFixtureUser } from "../server/dist/tests/fixture.js";
+import { browserPath, desktopPointer } from './support/browser.mjs';
 
 const mobile = process.argv.includes("--mobile");
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -227,10 +228,9 @@ try {
     );
   }
   browser = spawn(
-    process.env.UPGRADE_BROWSER_PATH ||
-      "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+    browserPath(),
     [
-      "--headless=new",
+      "--headless=new", desktopPointer,
       "--disable-gpu",
       "--no-first-run",
       "--no-sandbox",

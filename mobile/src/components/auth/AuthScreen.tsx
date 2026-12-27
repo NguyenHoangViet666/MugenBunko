@@ -154,14 +154,6 @@ export default function AuthScreen() {
     }
   };
 
-  const handleQuickDemo = (user: string, pass: string) => {
-    setLoginUsername(user);
-    setLoginPassword(pass);
-    setMode('login');
-    setErrorMessage('');
-    setOtpSuccessMsg('');
-  };
-
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       <KeyboardAvoidingView
@@ -302,29 +294,6 @@ export default function AuthScreen() {
                   >
                     <Text style={[styles.switchLink, { color: colors.accent }]}>
                       Đăng ký ngay
-                    </Text>
-                  </Pressable>
-                </View>
-
-                {/* Quick Demo */}
-                <View style={[styles.demoRow, { borderTopColor: colors.border }]}>
-                  <Text style={[styles.demoLabel, { color: colors.textMuted }]}>
-                    Tài khoản mẫu:
-                  </Text>
-                  <Pressable
-                    onPress={() => handleQuickDemo('admin', 'MugenBunko@123')}
-                    style={[styles.demoChip, { backgroundColor: colors.badgeBg }]}
-                  >
-                    <Text style={[styles.demoChipText, { color: colors.badgeText }]}>
-                      admin
-                    </Text>
-                  </Pressable>
-                  <Pressable
-                    onPress={() => handleQuickDemo('alice_writer', 'Password@123')}
-                    style={[styles.demoChip, { backgroundColor: colors.badgeBg }]}
-                  >
-                    <Text style={[styles.demoChipText, { color: colors.badgeText }]}>
-                      alice_writer
                     </Text>
                   </Pressable>
                 </View>
@@ -732,27 +701,5 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '700',
     textDecorationLine: 'underline',
-  },
-  demoRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingTop: 14,
-    marginTop: 14,
-    borderTopWidth: 1,
-    gap: 8,
-    flexWrap: 'wrap',
-  },
-  demoLabel: {
-    fontSize: 11,
-    fontWeight: '600',
-  },
-  demoChip: {
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 6,
-  },
-  demoChipText: {
-    fontSize: 11,
-    fontWeight: '700',
   },
 });
