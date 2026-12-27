@@ -56,8 +56,8 @@ jobs:
     name: Backend
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    services: &mysql
-      mysql:
+    services:
+      mysql: &mysql
         image: mysql:8.4
         env:
           MYSQL_ROOT_PASSWORD: ci_fixture_only
@@ -66,6 +66,10 @@ jobs:
         options: >-
           --health-cmd="mysqladmin ping -h127.0.0.1 --silent"
           --health-interval=5s --health-timeout=5s --health-retries=24 --health-start-period=20s
+      redis:
+        image: redis:8-alpine
+        ports: ['36379:6379']
+        options: --health-cmd="redis-cli ping" --health-interval=5s --health-timeout=5s --health-retries=12
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { persist-credentials: false }
@@ -77,12 +81,16 @@ jobs:
         env:
           MYSQLDUMP_PATH: ${{ github.workspace }}/server/tests/tools/mysqldump-ci.sh
           MYSQL_TEST_CONTAINER: ${{ job.services.mysql.id }}
+      - name: Hai máy chủ dùng chung Redis
+        run: npm ci && npm run test:shared
+        env:
+          TEST_REDIS_URL: redis://127.0.0.1:36379
 
   browser:
     name: Trình duyệt
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    services: *mysql
+    services: { mysql: *mysql }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { persist-credentials: false }
@@ -100,7 +108,7 @@ jobs:
     name: App điện thoại
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    services: *mysql
+    services: { mysql: *mysql }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { persist-credentials: false }

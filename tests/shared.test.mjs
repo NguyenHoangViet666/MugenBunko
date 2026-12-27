@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
+import path from 'node:path';
 import { io } from 'socket.io-client';
 import { startFixture } from '../server/dist/tests/fixture.js';
 
@@ -11,6 +12,32 @@ const event = (socket, name) => new Promise((resolve, reject) => {
     function done(data) { clearTimeout(timer); resolve(data); }
     socket.once(name, done);
 });
+/** Máy chủ thứ hai. Chạy trong thư mục server/ để dùng đúng gói đã cài ở đó. */
+const secondApi = `
+import express from 'express';
+import { Server } from 'socket.io';
+import db from './dist/db.js';
+import { configureSecurity, apiErrorHandler } from './dist/middleware/security.js';
+import { registerRealtime } from './dist/realtime.js';
+import { closeShared } from './dist/shared.js';
+import social from './dist/routes/social.js';
+import novels from './dist/routes/novels.js';
+import auth from './dist/routes/auth.js';
+await db.initializeDbConnection();
+const app=express();configureSecurity(app);
+app.use('/api/social',social);app.use('/api/novels',novels);app.use('/api/auth',auth);app.use(apiErrorHandler);
+const server=app.listen(0,'127.0.0.1');
+await new Promise(resolve=>server.once('listening',resolve));
+const io=new Server(server);await registerRealtime(io);
+process.send({url:'http://127.0.0.1:'+server.address().port});
+process.on('message',async message=>{
+    if(message!=='stop')return;
+    await new Promise(resolve=>io.close(resolve));
+    await db.closeDbConnection();await closeShared();
+    process.exit(0);
+});
+`;
+
 test('two separate APIs share messages, presence, cache invalidation, rate limits and revocations',
     { skip: !process.env.TEST_REDIS_URL, timeout: 90000 }, async () => {
     process.env.REDIS_URL = process.env.TEST_REDIS_URL;
@@ -24,7 +51,7 @@ test('two separate APIs share messages, presence, cache invalidation, rate limit
     const request = (url, endpoint, user, init = {}) => fetch(url + '/api' + endpoint, { ...init, headers: { Authorization: 'Bearer ' + tokens[user], 'Content-Type': 'application/json', ...init.headers } });
     try {
         await fixture.db.query("INSERT INTO friends (user_id_1,user_id_2,status) VALUES (2,3,'accepted')");
-        child = spawn(process.execPath, ['--input-type=module', '-e', "\nimport express from 'express';\nimport { Server } from 'socket.io';\nimport db from './server/dist/db.js';\nimport { configureSecurity, apiErrorHandler } from './server/dist/middleware/security.js';\nimport { registerRealtime } from './server/dist/realtime.js';\nimport { closeShared } from './server/dist/shared.js';\nimport social from './server/dist/routes/social.js';\nimport novels from './server/dist/routes/novels.js';\nimport auth from './server/dist/routes/auth.js';\nawait db.initializeDbConnection();\nconst app=express();configureSecurity(app);\napp.use('/api/social',social);app.use('/api/novels',novels);app.use('/api/auth',auth);app.use(apiErrorHandler);\nconst server=app.listen(0,'127.0.0.1');\nawait new Promise(resolve=>server.once('listening',resolve));\nconst io=new Server(server);await registerRealtime(io);\nprocess.send({url:'http://127.0.0.1:'+server.address().port});\nprocess.on('message',async message=>{\n    if(message!=='stop')return;\n    await new Promise(resolve=>io.close(resolve));\n    await db.closeDbConnection();await closeShared();\n    process.exit(0);\n});\n"], { cwd: fixture.root, env: { ...process.env, JWT_SECRET }, windowsHide: true, stdio: ['ignore', 'ignore', 'pipe', 'ipc'] });
+        child = spawn(process.execPath, ['--input-type=module', '-e', secondApi], { cwd: path.join(fixture.root, 'server'), env: { ...process.env, JWT_SECRET }, windowsHide: true, stdio: ['ignore', 'ignore', 'pipe', 'ipc'] });
         let stderr = ''; child.stderr.on('data', data => { stderr = (stderr + data).slice(-2000); });
         const peer = await new Promise((resolve, reject) => {
             const timer = setTimeout(() => reject(new Error('Second API startup timeout: ' + stderr)), 30000);
