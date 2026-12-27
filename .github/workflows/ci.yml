@@ -95,3 +95,24 @@ jobs:
             server/package-lock.json
       - run: npm ci && npm --prefix server ci
       - run: npm run test:browser
+
+  mobile:
+    name: App điện thoại
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services: *mysql
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            server/package-lock.json
+            mobile/package-lock.json
+      - run: npm ci && npm --prefix server ci && npm --prefix mobile ci
+      - run: npm run test:mobile
+      - run: npm run test:mobile:browser
+      - run: npm --prefix mobile run export:android

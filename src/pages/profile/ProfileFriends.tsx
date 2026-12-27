@@ -10,7 +10,7 @@ import { useRemote } from '../../hooks/useRemote';
 import { useSession } from '../../state/session';
 import { useSocial } from '../../state/social';
 import type { Friend } from '../../state/social';
-import { getTierName } from '../../utils/levelHelper';
+import { getTierName } from '../../../shared/levels';
 
 function People({ people, action }: { people: Friend[]; action?: (person: Friend) => ReactNode }) {
     return <ul className="people-list">{people.map(person => <li key={person.id}>

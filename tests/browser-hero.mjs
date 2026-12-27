@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { withBrowser, sleep, until } from './support/browser.mjs';
+import { invalidatePublicReads } from '../server/dist/utils/readCache.js';
 
 await withBrowser({ artifacts: 'hero' }, async ({ fixture, open }) => {
     await fixture.db.query("UPDATE novels SET cover = '/assets/default_novel_cover.png' WHERE id IN (1, 2)");
@@ -82,9 +83,11 @@ await withBrowser({ artifacts: 'hero' }, async ({ fixture, open }) => {
     await page.waitPath(coverHref);
     await page.close();
     await fixture.db.query("UPDATE chapters SET status = 'draft' WHERE novel_id <> 1");
+    // Sửa thẳng trong cơ sở dữ liệu nên phải tự báo server bỏ bản nhớ đệm của trang chủ.
+    invalidatePublicReads();
     const single = await open('/', { guest: true, width: 390 });
     await single.wait('.hero-info h2');
-    assert.equal(await single.eval('document.querySelector(".hero-controls")'), null);
+    assert.equal(await single.eval('document.querySelectorAll(".hero-controls").length'), 0);
     await single.shot('single-novel-390');
     await single.close();
     console.log('PASS: keyboard cover navigation and the single featured novel');

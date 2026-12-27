@@ -1,8 +1,8 @@
 import { api } from '../../api/client';
 import { useSession } from '../../state/session';
 import type { User, UserRole } from '../../types';
-import { getTierName } from '../../utils/levelHelper';
-import { withRole } from '../../utils/roles';
+import { getTierName } from '../../../shared/levels';
+import { withRole } from '../../../shared/roles';
 import { ListEnd, ListToolbar, MemberName } from '../staff/ListParts';
 import { useListView } from '../staff/useListView';
 import type { Staff } from '../staff/useStaff';

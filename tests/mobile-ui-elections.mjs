@@ -3,7 +3,6 @@ import path from 'node:path';
 import { exportMobileApp, mobileSession, until, withBrowser } from './support/browser.mjs';
 import { electionApplication, seedElectionMembers } from './support/elections.mjs';
 
-const mobileLabels = { 'Lý do ứng cử': 'Lý do ứng cử (30–3000 ký tự)', 'Kinh nghiệm cộng đồng': 'Kinh nghiệm cộng đồng (10–2000 ký tự)', 'Trả lời tình huống': 'Trả lời tình huống (30–4000 ký tự)' };
 
 await withBrowser({ artifacts: 'elections', fixture: { webRoot: path.resolve('mobile/dist') } }, async ({ fixture, open }) => {
     const { db } = fixture;
@@ -25,7 +24,7 @@ await withBrowser({ artifacts: 'elections', fixture: { webRoot: path.resolve('mo
 
     const candidate = await openPhone(members.candidate);
     await candidate.click('Tự ứng cử');
-    for (const [label, value] of electionApplication) await candidate.set({ label: mobileLabels[label] || label }, value);
+    for (const [label, value] of electionApplication) await candidate.set({ label }, value);
     await candidate.click('Đồng ý và nộp hồ sơ');
     await candidate.text('Chờ kiểm tra hồ sơ');
     await candidate.close();
@@ -48,7 +47,7 @@ await withBrowser({ artifacts: 'elections', fixture: { webRoot: path.resolve('mo
 
     const mod = await openPhone(members.mod);
     await mod.click('Đánh giá hội đồng');
-    await mod.set({ label: 'Nhận xét hội đồng (10–3000 ký tự)' }, 'Ứng viên đáp ứng tiêu chí và có cách xử lý công bằng.');
+    await mod.set({ label: 'Nhận xét hội đồng' }, 'Ứng viên đáp ứng tiêu chí và có cách xử lý công bằng.');
     await mod.click('Đạt');
     await mod.click('Xác nhận lưu');
     await saved('election_reviews', 'Mobile review was not saved');

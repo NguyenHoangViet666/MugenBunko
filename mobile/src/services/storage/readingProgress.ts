@@ -1,101 +1,99 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import api from '@/services/api/client';
-import { Novel, ReadingProgress } from '@/types';
-import { Platform } from 'react-native';
-import { getAuthToken } from './authToken';
+import type { Novel, ReadingProgress } from '@/types';
+import { authorName, chapterCount } from '@/utils/novel';
 
-type Saved = ReadingProgress & { pending?: boolean; completedChapterIds?: number[] };
-type Remote = { novelId: number; chapterId: number; scrollRatio: number; paragraphIndex?: number; paragraphOffset?: number; updatedAt: number; completedChapterIds: number[] };
-async function account() {
-  const [rawUser, token] = await Promise.all([AsyncStorage.getItem('mugen_session'), getAuthToken()]);
-  const user = rawUser ? JSON.parse(rawUser) : null;
-  if (!user?.id || (!token && Platform.OS !== 'web')) throw new Error('Yêu cầu đăng nhập.');
-  return { id: Number(user.id), config: { headers: token ? { Authorization: `Bearer ${token}` } : {} } };
+// Tiến độ đọc nằm trên máy trước, máy chủ sau. Khách có kệ riêng; đăng nhập thì kệ đó nhập vào tài khoản.
+export type ReaderId = number | null;
+type Remote = Pick<ReadingProgress, 'novelId' | 'scrollRatio' | 'paragraphIndex' | 'paragraphOffset' | 'completedChapterIds'> & { chapterId: number; chapterIndex: number; updatedAt: number };
+
+const key = (reader: ReaderId) => `mugen_progress_${reader ?? 'guest'}`;
+async function read(reader: ReaderId): Promise<ReadingProgress[]> {
+  try { const list = JSON.parse(await AsyncStorage.getItem(key(reader)) || '[]'); return Array.isArray(list) ? list : []; } catch { return []; }
 }
-const key = (id: number) => `mugen_progress_${id}`;
-const bookmarkKey = (id: number) => `mugen_bookmarks_${id}`;
-const read = async (id: number): Promise<Saved[]> => {
-  const raw = await AsyncStorage.getItem(key(id));
-  try { const list = raw ? JSON.parse(raw) : []; return Array.isArray(list) ? list : []; } catch { return []; }
-};
-let localQueue: Promise<unknown> = Promise.resolve();
-function update(id: number, change: (list: Saved[]) => Saved[]) {
-  const work = localQueue.then(async () => {
-    const list = change(await read(id)).sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt));
-    await AsyncStorage.setItem(key(id), JSON.stringify(list));
+
+let queue: Promise<unknown> = Promise.resolve();
+function update(reader: ReaderId, change: (list: ReadingProgress[]) => ReadingProgress[]): Promise<void> {
+  const work = queue.then(async () => {
+    const list = change(await read(reader)).sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt));
+    await AsyncStorage.setItem(key(reader), JSON.stringify(list));
   });
-  localQueue = work.catch(() => {}); return work;
+  queue = work.catch(() => {});
+  return work;
 }
-const syncing = new Map<number, Promise<void>>();
-async function upload(a: Awaited<ReturnType<typeof account>>) {
-  if (syncing.has(a.id)) return syncing.get(a.id)!;
+const replace = (list: ReadingProgress[], item: ReadingProgress) => [item, ...list.filter(other => other.novelId !== item.novelId)];
+
+const uploading = new Map<number, Promise<void>>();
+function upload(reader: number): Promise<void> {
+  const running = uploading.get(reader);
+  if (running) return running;
   const work = (async () => {
-    while (true) {
-      const p = (await read(a.id)).find(item => item.pending && item.lastChapterId);
-      if (!p) break;
-      let data: Remote;
+    for (;;) {
+      const next = (await read(reader)).find(item => item.pending && item.lastChapterId);
+      if (!next) return;
+      const same = (item: ReadingProgress) => item.novelId === next.novelId && item.updatedAt === next.updatedAt;
       try {
-        ({ data } = await api.put<Remote>(`/reader/progress/${p.novelId}`, {
-          chapterId: p.lastChapterId, scrollRatio: Number(p.scrollRatio) || 0,
-          paragraphIndex: Number(p.paragraphIndex) || 0, paragraphOffset: Number(p.paragraphOffset) || 0, updatedAt: Date.parse(p.updatedAt),
-        }, a.config));
+        const { data } = await api.put<Remote>(`/reader/progress/${next.novelId}`, {
+          chapterId: next.lastChapterId, scrollRatio: Number(next.scrollRatio) || 0, paragraphIndex: Number(next.paragraphIndex) || 0,
+          paragraphOffset: Number(next.paragraphOffset) || 0, updatedAt: Date.parse(next.updatedAt),
+        });
+        await update(reader, list => list.map(item => same(item) ? { ...item, pending: false, completedChapterIds: data.completedChapterIds || [] } : item));
       } catch (error) {
         if ((error as { response?: { status?: number } }).response?.status !== 404) throw error;
-        // Removed or suspended chapters must not block syncing the remaining library.
-        await update(a.id, list => list.filter(latest => latest.novelId !== p.novelId || latest.updatedAt !== p.updatedAt));
-        continue;
+        // Chương đã bị gỡ: bỏ mục này để các truyện khác vẫn đồng bộ được.
+        await update(reader, list => list.filter(item => !same(item)));
       }
-      await update(a.id, list => list.map(latest => latest.novelId === p.novelId && latest.updatedAt === p.updatedAt
-        ? { ...latest, pending: false, completedChapterIds: data.completedChapterIds || [] } : latest));
     }
-  })().finally(() => syncing.delete(a.id));
-  syncing.set(a.id, work); return work;
+  })().finally(() => uploading.delete(reader));
+  uploading.set(reader, work);
+  return work;
 }
-export async function saveReadingProgress(progress: ReadingProgress, ownerId?: number): Promise<void> {
-  const a = await account();
-  if (ownerId !== undefined && ownerId !== a.id) return;
-  await update(a.id, list => [{ ...list.find(p => p.novelId === progress.novelId), ...progress, pending: true }, ...list.filter(p => p.novelId !== progress.novelId)]);
-  void upload(a).catch(() => {});
+
+export const getReadingList = read;
+export const getNovelProgress = async (reader: ReaderId, novelId: number) => (await read(reader)).find(item => item.novelId === novelId) || null;
+
+export async function saveReadingProgress(reader: ReaderId, progress: ReadingProgress): Promise<void> {
+  await update(reader, list => replace(list, { ...progress, completedChapterIds: list.find(item => item.novelId === progress.novelId)?.completedChapterIds || [], pending: reader !== null }));
+  if (reader !== null) void upload(reader).catch(() => {});
 }
-export async function syncReadingProgress(novels: Novel[]) {
-  const a = await account(); await upload(a);
-  const { data } = await api.get<Remote[]>('/reader/progress', a.config);
-  await update(a.id, list => {
+
+/** Gửi vị trí còn chờ rồi lấy vị trí mới từ máy khác. Chỉ ghi các truyện có trong `novels`. */
+export async function syncReadingProgress(reader: ReaderId, novels: Novel[]): Promise<void> {
+  if (reader === null) return;
+  await upload(reader);
+  const { data } = await api.get<Remote[]>('/reader/progress');
+  await update(reader, list => {
     for (const remote of data) {
-      const novel = novels.find(n => n.id === remote.novelId);
-      const chapters = novel?.chapters?.filter(c => c.status === 'published') || [];
-      const index = chapters.findIndex(c => c.id === remote.chapterId);
-      if (!novel || index < 0) continue;
-      const existing = list.find(p => p.novelId === remote.novelId);
-      if (existing && (existing.pending || Date.parse(existing.updatedAt) > remote.updatedAt)) continue;
-      const item: Saved = { novelId: novel.id, novelTitle: novel.title, novelCover: novel.cover, authorName: novel.author || novel.author_name,
-        lastChapterIndex: index, lastChapterId: remote.chapterId, lastChapterTitle: chapters[index].title,
-        totalChapters: chapters.length, scrollRatio: remote.scrollRatio, paragraphIndex: remote.paragraphIndex || 0, paragraphOffset: remote.paragraphOffset || 0,
-        progressPercentage: Math.floor((remote.completedChapterIds.length / chapters.length) * 100),
-        updatedAt: new Date(remote.updatedAt).toISOString(), pending: false, completedChapterIds: remote.completedChapterIds };
-      list = [item, ...list.filter(p => p.novelId !== novel.id)];
+      const novel = novels.find(item => item.id === remote.novelId);
+      const local = list.find(item => item.novelId === remote.novelId);
+      if (!novel || (local && (local.pending || Date.parse(local.updatedAt) > remote.updatedAt))) continue;
+      const { chapterId, chapterIndex, updatedAt, ...position } = remote;
+      list = replace(list, { ...position, novelTitle: novel.title, novelCover: novel.cover, novelGenre: novel.genre, authorName: authorName(novel),
+        lastChapterId: chapterId, lastChapterIndex: chapterIndex, lastChapterTitle: novel.chapters?.find(chapter => chapter.id === chapterId)?.title || `Chương ${chapterIndex + 1}`,
+        totalChapters: chapterCount(novel), updatedAt: new Date(updatedAt).toISOString(), pending: false });
     }
     return list;
   });
 }
-export async function getAllReadingProgress(): Promise<ReadingProgress[]> { return read((await account()).id); }
-export async function getLatestReadingProgress() { return (await getAllReadingProgress())[0] || null; }
-export async function getNovelProgress(novelId: number) { return (await getAllReadingProgress()).find(p => p.novelId === novelId) || null; }
-export async function clearLocalReadingProgress() { const a = await account(); await localQueue; await AsyncStorage.removeItem(key(a.id)); }
-export async function getLocalBookmarks(): Promise<number[]> {
-  const a = await account();
-  try {
-    const { data } = await api.get(`/auth/refresh/${a.id}`, a.config);
-    const ids: number[] = data.user.bookmarks || [];
-    await AsyncStorage.setItem(bookmarkKey(a.id), JSON.stringify(ids)); return ids;
-  } catch (error) {
-    const cached = await AsyncStorage.getItem(bookmarkKey(a.id));
-    if (cached) return JSON.parse(cached); throw error;
-  }
+
+/** Chương khách đã đọc trên máy này đi theo tài khoản vừa đăng nhập; vị trí mới hơn được giữ. */
+export async function adoptGuestProgress(reader: number): Promise<void> {
+  const guest = await read(null);
+  if (!guest.length) return;
+  await update(reader, list => guest.reduce((all, item) => {
+    const own = all.find(other => other.novelId === item.novelId);
+    return own && Date.parse(own.updatedAt) >= Date.parse(item.updatedAt) ? all : replace(all, { ...item, completedChapterIds: own?.completedChapterIds || [], pending: true });
+  }, list));
+  await AsyncStorage.removeItem(key(null));
+  void upload(reader).catch(() => {});
 }
-export async function toggleLocalBookmark(novelId: number) {
-  const a = await account();
-  const { data } = await api.post(`/novels/${novelId}/bookmark`, {}, a.config);
-  const ids: number[] = data.user.bookmarks || [];
-  await AsyncStorage.setItem(bookmarkKey(a.id), JSON.stringify(ids)); return ids.includes(novelId);
+
+export async function markChapterCompleted(reader: ReaderId, novelId: number, chapterId: number): Promise<void> {
+  await update(reader, list => list.map(item => item.novelId === novelId ? { ...item, completedChapterIds: [...new Set([...item.completedChapterIds, chapterId])] } : item));
 }
+export const forgetProgress = (reader: ReaderId, novelId: number) => update(reader, list => list.filter(item => item.novelId !== novelId));
+export async function clearReadingProgress(reader: ReaderId): Promise<void> { await queue; await AsyncStorage.removeItem(key(reader)); }
+
+export const isFinished = (item: ReadingProgress) => item.totalChapters > 0 && item.completedChapterIds.length >= item.totalChapters;
+/** Phần truyện đã đi qua, từ 0 đến 1. */
+export const readingRatio = (item: ReadingProgress) => Math.min(1, (item.lastChapterIndex + (Number(item.scrollRatio) || 0)) / Math.max(1, item.totalChapters));

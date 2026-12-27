@@ -5,7 +5,7 @@ import { Avatar } from '../../components/Avatar';
 import { useRemote } from '../../hooks/useRemote';
 import { useSocial } from '../../state/social';
 import type { ForumPost } from '../../types';
-import { categoryName } from './categories';
+import { categoryName } from '../../../shared/forum';
 
 export interface ForumStats {
     categories: Record<string, number>;

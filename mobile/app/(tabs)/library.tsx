@@ -1,267 +1,62 @@
-import React, { useState, useCallback } from 'react';
-import {
-  View,
-  Text,
-  FlatList,
-  StyleSheet,
-  Pressable,
-  ActivityIndicator,
-  useWindowDimensions,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useState } from 'react';
+import { View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { useFocusEffect } from 'expo-router';
-import { Novel, ReadingProgress } from '@/types';
-import { getNovels } from '@/services/api/novelService';
-import { getAllReadingProgress, getLocalBookmarks } from '@/services/storage/readingProgress';
-import { syncReadingProgress } from '@/services/storage/readingProgress';
-import { useColorScheme } from '@/components/useColorScheme';
-import Colors from '@/constants/Colors';
-import NovelCard from '@/components/novel/NovelCard';
-import QuickResumeCard from '@/components/novel/QuickResumeCard';
-import { Button } from '@/components/common/Screen';
-import MonochromeIcon from '@/components/common/MonochromeIcon';
+import { timeAgo } from '../../../shared/timeAgo';
+import { NovelRow } from '@/components/novel/NovelRow';
+import { Button, Empty, IconButton, List, MenuRow, Notice, Screen, Segmented, TextButton, Txt } from '@/components/ui';
+import { useAuth } from '@/context/AuthContext';
+import { useToast } from '@/context/ToastContext';
+import { useResource } from '@/hooks/useResource';
+import { errorMessage } from '@/services/api/client';
+import { listNovels } from '@/services/api/novelService';
+import { forgetProgress, getReadingList, isFinished, readingRatio, syncReadingProgress } from '@/services/storage/readingProgress';
+import type { Novel, ReadingProgress } from '@/types';
+import { authorName, novelLength } from '@/utils/novel';
+import { confirmAction } from '@/utils/confirm';
 
-
-
-type LibraryTab = 'reading' | 'bookmarks' | 'history';
+type Shelf = 'reading' | 'finished' | 'saved';
 
 export default function LibraryScreen() {
+  const { user, toggleBookmark } = useAuth();
+  const { showToast } = useToast();
   const router = useRouter();
-  const { width } = useWindowDimensions();
-  const columns = Math.max(2, Math.min(4, Math.floor(width / 190)));
-  const CARD_WIDTH = (width - 32 - 12 * (columns - 1)) / columns;
-  const colorScheme = useColorScheme();
-  const colors = Colors[colorScheme];
-
-  const [activeTab, setActiveTab] = useState<LibraryTab>('reading');
-  const [readingList, setReadingList] = useState<ReadingProgress[]>([]);
-  const [bookmarkIds, setBookmarkIds] = useState<number[]>([]);
-  const [allNovels, setAllNovels] = useState<Novel[]>([]);
-  const [loadError, setLoadError] = useState('');
-  const [loading, setLoading] = useState<boolean>(true);
-
-  const loadData = useCallback(async () => {
-    try {
-      setLoadError('');
-      const [novels, bookmarks] = await Promise.all([
-        getNovels(),
-        getLocalBookmarks(),
-      ]);
-      setAllNovels(novels);
-      try { await syncReadingProgress(novels); } catch { setLoadError('Đang dùng tiến độ trên máy. Chạm để đồng bộ lại.'); }
-      setReadingList(await getAllReadingProgress());
-      setBookmarkIds(bookmarks);
-    } catch (err) {
-      setLoadError('Không thể tải dữ liệu. Kiểm tra kết nối rồi thử lại.');
-      console.warn('Lỗi tải Library:', err);
-    } finally {
-      setLoading(false);
+  const reader = user?.id ?? null;
+  const [shelf, setShelf] = useState<Shelf>('reading');
+  const library = useResource(async () => {
+    let novels: Novel[] = [], offline = '';
+    if (reader !== null) {
+      try { novels = await listNovels({ scope: 'library' }); await syncReadingProgress(reader, novels); }
+      catch (error) { offline = errorMessage(error); }
     }
-  }, []);
+    return { novels, offline, progress: await getReadingList(reader) };
+  }, [reader]);
+  const progress = library.data?.progress || [];
+  const reading = progress.filter(item => !isFinished(item));
+  const finished = progress.filter(isFinished);
+  const saved = (library.data?.novels || []).filter(novel => user?.bookmarks.includes(novel.id));
+  const options = [['reading', `Đang đọc (${reading.length})`], ['finished', `Đã xong (${finished.length})`], ['saved', `Đã lưu (${saved.length})`]] as const;
+  const forget = (item: ReadingProgress) => confirmAction(`Bỏ “${item.novelTitle}” khỏi máy này?`, 'Bỏ', () => void forgetProgress(reader, item.novelId).then(library.reload),
+    reader === null ? 'Chỗ đọc dở của truyện này sẽ mất.' : 'Chỗ đọc dở đã lưu trong tài khoản vẫn còn và hiện lại khi đồng bộ.');
 
-  useFocusEffect(useCallback(() => {
-    void loadData();
-  }, [loadData]));
-
-  const visibleProgress = activeTab === 'reading' ? readingList.filter(p => p.progressPercentage < 100) : readingList;
-  const bookmarkedNovels = allNovels.filter((n) => bookmarkIds.includes(n.id));
-
-  return (
-    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]} edges={['top']}>
-      {loadError ? <Pressable accessibilityRole="button" onPress={() => void loadData()} style={{ padding: 16 }}><Text style={{ color: colors.accent }}>{loadError} Chạm để tải lại.</Text></Pressable> : null}
-      {/* Header */}
-      <View style={[styles.header, { borderBottomColor: colors.border }]}>
-        <Text style={[styles.headerTitle, { color: colors.text }]}>TỦ SÁCH CỦA TÔI</Text>
-
-        {/* Tab Segments */}
-        <View style={[styles.segmentContainer, { backgroundColor: colors.card, borderColor: colors.border }]}>
-          <Pressable
-            onPress={() => setActiveTab('reading')}
-            style={[
-              styles.segmentBtn,
-              activeTab === 'reading' && { backgroundColor: colors.tint },
-            ]}
-          >
-            <Text
-              style={[
-                styles.segmentText,
-                { color: activeTab === 'reading' ? colors.background : colors.textMuted },
-              ]}
-            >
-              Đang đọc ({readingList.filter(p => p.progressPercentage < 100).length})
-            </Text>
-          </Pressable>
-
-          <Pressable
-            onPress={() => setActiveTab('bookmarks')}
-            style={[
-              styles.segmentBtn,
-              activeTab === 'bookmarks' && { backgroundColor: colors.tint },
-            ]}
-          >
-            <Text
-              style={[
-                styles.segmentText,
-                { color: activeTab === 'bookmarks' ? colors.background : colors.textMuted },
-              ]}
-            >
-              Yêu thích ({bookmarkedNovels.length})
-            </Text>
-          </Pressable>
-
-          <Pressable
-            onPress={() => setActiveTab('history')}
-            style={[
-              styles.segmentBtn,
-              activeTab === 'history' && { backgroundColor: colors.tint },
-            ]}
-          >
-            <Text
-              style={[
-                styles.segmentText,
-                { color: activeTab === 'history' ? colors.background : colors.textMuted },
-              ]}
-            >
-              Lịch sử
-            </Text>
-          </Pressable>
-        </View>
-      </View>
-
-      <View style={{ padding: 12 }}><Button title="Quản lý bộ sưu tập & chia sẻ" onPress={() => router.push('/collections' as any)} /></View>
-      {/* Body */}
-      {loading ? (
-        <View style={styles.centerContainer}>
-          <ActivityIndicator size="large" color={colors.tint} />
-        </View>
-      ) : activeTab === 'reading' || activeTab === 'history' ? (
-        visibleProgress.length === 0 ? (
-          <View style={styles.centerContainer}>
-            <MonochromeIcon name="book-open" size={42} color={colors.textMuted} />
-            <Text style={[styles.emptyTitle, { color: colors.text }]}>
-              {activeTab === 'reading' ? 'Chưa có truyện đang đọc' : 'Chưa có lịch sử đọc'}
-            </Text>
-            <Text style={[styles.emptySubtitle, { color: colors.textMuted }]}>
-              Khám phá ngay kho truyện phong phú tại MugenBunko.
-            </Text>
-            <Pressable
-              onPress={() => router.push('/(tabs)/explore' as any)}
-              style={[styles.exploreBtn, { backgroundColor: colors.tint }]}
-            >
-              <Text style={[styles.exploreBtnText, { color: colors.background }]}>
-                Khám phá ngay
-              </Text>
-            </Pressable>
-          </View>
-        ) : (
-          <FlatList
-            key="reading-list"
-            data={visibleProgress}
-            keyExtractor={(item) => String(item.novelId)}
-            contentContainerStyle={styles.listContent}
-            renderItem={({ item }) => <QuickResumeCard progress={item} />}
-          />
-        )
-      ) : bookmarkedNovels.length === 0 ? (
-        <View style={styles.centerContainer}>
-          <MonochromeIcon name="bookmark" size={42} color={colors.textMuted} />
-          <Text style={[styles.emptyTitle, { color: colors.text }]}>
-            Chưa có truyện yêu thích
-          </Text>
-          <Text style={[styles.emptySubtitle, { color: colors.textMuted }]}>
-            Bấm nút biểu tượng Bookmark ở trang chi tiết để lưu truyện vào tủ sách.
-          </Text>
-          <Pressable
-            onPress={() => router.push('/(tabs)/explore' as any)}
-            style={[styles.exploreBtn, { backgroundColor: colors.tint }]}
-          >
-            <Text style={[styles.exploreBtnText, { color: colors.background }]}>
-              Tìm truyện hay
-            </Text>
-          </Pressable>
-        </View>
-      ) : (
-        <FlatList
-          key={`bookmarks-${columns}`}
-          data={bookmarkedNovels}
-          numColumns={columns}
-          keyExtractor={(item) => String(item.id)}
-          contentContainerStyle={styles.gridContent}
-          columnWrapperStyle={styles.columnWrapper}
-          renderItem={({ item }) => <NovelCard novel={item} width={CARD_WIDTH} />}
-        />
-      )}
-    </SafeAreaView>
-  );
+  const open = (item: ReadingProgress) => router.push(`/reader/${item.novelId}/${item.lastChapterIndex}`);
+  const row = (item: ReadingProgress) => <NovelRow key={item.novelId} novel={{ id: item.novelId, title: item.novelTitle, cover: item.novelCover, genre: item.novelGenre }} title={item.novelTitle}
+    lines={[item.lastChapterTitle, isFinished(item) ? `Đọc xong ${item.totalChapters} chương` : `Đọc ${timeAgo(item.updatedAt)}`]} progress={isFinished(item) ? undefined : readingRatio(item)} onPress={() => open(item)}>
+    {reader === null && <IconButton icon="close" label={`Bỏ ${item.novelTitle}`} onPress={() => forget(item)} />}
+  </NovelRow>;
+  return <Screen tab title="Tủ sách" loading={library.loading} error={library.error} onRefresh={() => void library.reload()}>
+    {library.data?.offline ? <Notice message={`${library.data.offline} Đang hiện phần đã lưu trên máy.`} tone="info" /> : null}
+    <Segmented label="Kệ" options={options} value={shelf} onChange={setShelf} />
+    {library.data && shelf === 'reading' && (reading.length ? <List>{reading.map(row)}</List> : <Nothing title="Chưa đọc dở truyện nào">Mở một chương, chỗ bạn dừng lại sẽ nằm ở đây.</Nothing>)}
+    {library.data && shelf === 'finished' && (finished.length ? <List>{finished.map(row)}</List> : <Nothing title="Chưa đọc xong truyện nào">Đọc hết các chương đã đăng của một truyện thì truyện đó chuyển sang kệ này.</Nothing>)}
+    {library.data && shelf === 'saved' && (saved.length ? <List>{saved.map(novel => <NovelRow key={novel.id} novel={novel} title={novel.title} lines={[authorName(novel), novelLength(novel)]} onPress={() => router.push(`/novel/${novel.id}`)}>
+      <IconButton icon="bookmark" filled active label={`Bỏ lưu ${novel.title}`} onPress={() => void toggleBookmark(novel.id).catch(error => showToast(errorMessage(error)))} /></NovelRow>)}</List>
+      : <Nothing title="Chưa lưu truyện nào">Bấm dấu trang trên bìa truyện để cất vào đây.</Nothing>)}
+    {user ? <MenuRow icon="shelf" title="Kệ sách riêng" detail="Gom truyện theo ý bạn và chia sẻ cho bạn bè" onPress={() => router.push('/collections')} />
+      : <View><Txt muted>Tủ sách này chỉ nằm trên máy. Đăng nhập để lưu truyện và đọc tiếp trên máy khác.</Txt><TextButton title="Đăng nhập" onPress={() => router.push('/login')} /></View>}
+  </Screen>;
 }
 
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-  },
-  header: {
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: 10,
-    borderBottomWidth: 1,
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: '800',
-    letterSpacing: 1.2,
-    marginBottom: 10,
-  },
-  segmentContainer: {
-    flexDirection: 'row',
-    borderRadius: 8,
-    borderWidth: 1,
-    padding: 3,
-  },
-  segmentBtn: {
-    flex: 1,
-    paddingVertical: 7,
-    alignItems: 'center',
-    borderRadius: 6,
-  },
-  segmentText: {
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  centerContainer: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 32,
-  },
-  emptyTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    marginTop: 14,
-  },
-  emptySubtitle: {
-    fontSize: 13,
-    textAlign: 'center',
-    marginTop: 4,
-    marginBottom: 18,
-  },
-  exploreBtn: {
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderRadius: 8,
-  },
-  exploreBtnText: {
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  listContent: {
-    paddingVertical: 8,
-  },
-  gridContent: {
-    padding: 16,
-  },
-  columnWrapper: {
-    justifyContent: 'space-between',
-    marginBottom: 16,
-  },
-});
+function Nothing({ title, children }: { title: string; children: string }) {
+  const router = useRouter();
+  return <Empty icon="book" title={title}><Txt muted style={{ textAlign: 'center' }}>{children}</Txt><Button title="Tìm truyện để đọc" onPress={() => router.push('/explore')} /></Empty>;
+}

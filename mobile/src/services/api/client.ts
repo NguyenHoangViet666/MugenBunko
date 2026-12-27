@@ -76,7 +76,7 @@ apiClient.interceptors.response.use(
   (response) => response,
   async (error) => {
     if (error.response?.status === 401 || error.response?.data?.code === 'ACCOUNT_SUSPENDED') {
-      const isAuthRoute = error.config?.url?.includes('/auth/login') || error.config?.url?.includes('/auth/register') || error.config?.url?.includes('/auth/send-otp');
+      const isAuthRoute = /\/auth\/(login|register|send-otp|forgot-password|reset-password)/.test(error.config?.url || '');
       const currentToken = await getAuthToken();
       const rejectedToken = error.config?.headers?.Authorization;
       if (!isAuthRoute && ((currentToken && rejectedToken === `Bearer ${currentToken}`) || (Platform.OS === 'web' && !rejectedToken))) {
@@ -95,17 +95,16 @@ apiClient.interceptors.response.use(
   }
 );
 
-/**
- * Xử lý link ảnh bìa: nếu ảnh là relative path, nối thêm host backend
- */
-export const resolveCoverUrl = (coverUrl?: string | null): string => {
-  if (!coverUrl) return 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=400&q=80';
-  if (coverUrl.startsWith('http://') || coverUrl.startsWith('https://') || coverUrl.startsWith('data:')) {
-    return coverUrl;
-  }
-  // Loại bỏ dấu / đầu nếu có
-  const cleanPath = coverUrl.startsWith('/') ? coverUrl.slice(1) : coverUrl;
-  return `${SERVER_HOST}/${cleanPath}`;
-};
+/** Ảnh máy chủ lưu theo đường dẫn tương đối thì nối thêm địa chỉ máy chủ. */
+export const assetUrl = (url: string) => /^(https?:|data:)/.test(url) ? url : `${SERVER_HOST}/${url.replace(/^\//, '')}`;
+
+/** Lỗi do app tự kiểm tra, câu chữ hiện thẳng cho người dùng. */
+export class InputError extends Error {}
+
+export function errorMessage(error: unknown): string {
+  if (error instanceof InputError) return error.message;
+  const response = (error as { response?: { data?: { error?: string } } })?.response;
+  return response?.data?.error || (response ? 'Máy chủ chưa xử lý được. Vui lòng thử lại.' : 'Không thể kết nối. Kiểm tra mạng rồi thử lại.');
+}
 
 export default apiClient;

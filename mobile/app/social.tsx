@@ -1,33 +1,67 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import api from '@/services/api/client';
-import { getSocket } from '@/services/socket/socketClient';
-import { Button, Card, ErrorNotice, Field, Label, Row, Screen, confirmAction, useResource, useTask } from '@/components/common/Screen';
+import { SignInPrompt } from '@/components/account/AccountPage';
+import { FriendActions } from '@/components/social/FriendActions';
+import { Actions, Avatar, Button, Field, List, Notice, Screen, Section, Txt } from '@/components/ui';
 import { useAuth } from '@/context/AuthContext';
+import { useResource } from '@/hooks/useResource';
+import { useTask } from '@/hooks/useTask';
+import api from '@/services/api/client';
+import { getFriends, relationTo, type Friends } from '@/services/api/social';
+import { getSocket } from '@/services/socket/socketClient';
+import type { Person } from '@/types';
 
-type Person = { id: number; username: string; displayname: string; status?: string; senderId?: number };
 export default function SocialScreen() {
-  const router = useRouter(); const { user } = useAuth();
-  const resource = useResource(async () => (await api.get<{ friends: Person[]; received: Person[]; sent: Person[] }>('/social/friends')).data);
-  const [query, setQuery] = useState(''); const [results, setResults] = useState<Person[]>([]);
-  const [online, setOnline] = useState<Record<number, boolean>>({}); const task = useTask();
-  useEffect(() => {
-    const socket = getSocket(); if (!socket) return;
-    const update = ({ userId, status }: { userId: number; status: string }) => setOnline(v => ({ ...v, [userId]: status === 'online' }));
-    socket.emit('check_online_status', resource.data?.friends.map(p => p.id) || [], setOnline);
-    socket.on('friend_status_change', update); return () => { socket.off('friend_status_change', update); };
-  }, [resource.data]);
-  const search = async () => { setResults((await api.get<Person[]>('/social/users/search', { params: { q: query.trim() } })).data); };
-  const action = (id: number, command: string) => task.run(async () => { await api.post(`/social/friends/${command}`, { friendId: id }); await resource.reload(); if (query.trim()) await search(); });
-  const person = (p: Person, group: 'friends' | 'received' | 'sent' | 'search') => <Card key={p.id}><Label large>{p.displayname || p.username}</Label><Label muted>@{p.username}{online[p.id] ? ' · Đang online' : ''}</Label><Row>
-    <Button title="Hồ sơ" onPress={() => router.push(`/user/${encodeURIComponent(p.username)}` as any)} />
-    {(group === 'friends' || p.status === 'accepted') ? <><Button title="Nhắn tin" onPress={() => router.push({ pathname: '/chat/[id]', params: { id: p.id, name: p.displayname } } as any)} /><Button title="Huỷ kết bạn" danger disabled={task.busy} onPress={() => confirmAction('Huỷ kết bạn?', () => void action(p.id, 'decline'))} /></> : group === 'received' || (p.status === 'pending' && p.senderId !== user?.id) ? <><Button title="Chấp nhận" disabled={task.busy} onPress={() => void action(p.id, 'accept')} /><Button title="Từ chối" disabled={task.busy} onPress={() => void action(p.id, 'decline')} /></> : group === 'sent' || p.status === 'pending' ? <Button title="Huỷ lời mời" disabled={task.busy} onPress={() => void action(p.id, 'decline')} /> : <Button title="Kết bạn" disabled={task.busy} onPress={() => void action(p.id, 'request')} />}
-  </Row></Card>;
-  return <Screen title="Bạn bè & tin nhắn" loading={resource.loading} error={resource.error} onRefresh={resource.reload}><ErrorNotice message={task.error} />
-    <Field label="Tìm người dùng" value={query} onChangeText={setQuery} returnKeyType="search" onSubmitEditing={() => void task.run(search)} /><Button title="Tìm kiếm" disabled={task.busy || !query.trim()} onPress={() => void task.run(search)} />
-    {results.map(p => person(p, 'search'))}
-    <Label large>Lời mời nhận được ({resource.data?.received.length || 0})</Label>{resource.data?.received.map(p => person(p, 'received'))}
-    <Label large>Bạn bè ({resource.data?.friends.length || 0})</Label>{resource.data?.friends.map(p => person(p, 'friends'))}
-    <Label large>Đã gửi ({resource.data?.sent.length || 0})</Label>{resource.data?.sent.map(p => person(p, 'sent'))}
+  const { user } = useAuth();
+  if (!user) return <Screen title="Bạn bè"><SignInPrompt icon="users" title="Cần đăng nhập">Đăng nhập để kết bạn và nhắn tin với người đọc khác.</SignInPrompt></Screen>;
+  return <FriendLists />;
+}
+
+function FriendLists() {
+  const resource = useResource(getFriends);
+  const [query, setQuery] = useState('');
+  const [found, setFound] = useState<Person[] | null>(null);
+  const online = useOnline(resource.data?.friends);
+  const { busy, error, run } = useTask();
+  const search = () => run(async () => setFound((await api.get<Person[]>('/social/users/search', { params: { q: query.trim() } })).data));
+  const list = resource.data;
+  const people = (items: Person[], lists: Friends) => <List>{items.map(person => <PersonRow key={person.id} person={person} online={online[person.id]}><FriendActions person={person} relation={relationTo(lists, person.id)} onChange={resource.reload} /></PersonRow>)}</List>;
+  return <Screen title="Bạn bè" loading={resource.loading} error={resource.error} onRefresh={() => void resource.reload()}>
+    <Notice message={error} />
+    <Field label="Tìm người đọc" placeholder="Tên hoặc tên đăng nhập" value={query} onChangeText={value => { setQuery(value); if (!value) setFound(null); }} returnKeyType="search" autoCapitalize="none" autoCorrect={false} maxLength={50} onSubmitEditing={() => { if (query.trim()) void search(); }} />
+    <Button icon="search" title="Tìm" busy={busy} disabled={!query.trim()} onPress={() => void search()} />
+    {list && <>
+      {found && <Section title="Kết quả">{found.length ? people(found, list) : <Txt muted>Không tìm thấy ai.</Txt>}</Section>}
+      {list.received.length > 0 && <Section title={`Lời mời đang chờ (${list.received.length})`}>{people(list.received, list)}</Section>}
+      <Section title={`Bạn bè (${list.friends.length})`}>{list.friends.length ? people(list.friends, list) : <Txt muted>Chưa có bạn nào. Tìm theo tên ở ô trên.</Txt>}</Section>
+      {list.sent.length > 0 && <Section title={`Đã gửi lời mời (${list.sent.length})`}>{people(list.sent, list)}</Section>}
+    </>}
   </Screen>;
 }
+
+function PersonRow({ person, online, children }: { person: Person; online?: boolean; children: React.ReactNode }) {
+  const router = useRouter();
+  return <View style={{ gap: 10 }}>
+    <Pressable accessibilityRole="link" accessibilityLabel={`Hồ sơ ${person.displayname || person.username}`} onPress={() => router.push(`/user/${encodeURIComponent(person.username)}`)} style={styles.person}>
+      <Avatar seed={person.avatarSeed || person.username} name={person.displayname} size={44} />
+      <View style={{ flex: 1 }}><Txt kind="strong">{person.displayname || person.username}</Txt><Txt kind="small" muted>{`@${person.username}${online ? ', đang trực tuyến' : ''}`}</Txt></View>
+    </Pressable>
+    <Actions>{children}</Actions>
+  </View>;
+}
+
+function useOnline(friends?: Person[]) {
+  const [online, setOnline] = useState<Record<number, boolean>>({});
+  useEffect(() => {
+    const socket = getSocket();
+    if (!socket || !friends) return;
+    const update = ({ userId, status }: { userId: number; status: string }) => setOnline(current => ({ ...current, [userId]: status === 'online' }));
+    socket.emit('check_online_status', friends.map(friend => friend.id), setOnline);
+    socket.on('friend_status_change', update);
+    return () => { socket.off('friend_status_change', update); };
+  }, [friends]);
+  return online;
+}
+
+const styles = StyleSheet.create({ person: { flexDirection: 'row', alignItems: 'center', gap: 12 } });

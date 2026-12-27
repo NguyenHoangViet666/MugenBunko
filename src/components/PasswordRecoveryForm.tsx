@@ -3,7 +3,7 @@ import type { FormEvent } from 'react';
 import { Link } from 'react-router';
 import { authPath } from '../app/paths';
 import type { ResetPasswordFields } from '../state/session';
-import { passwordError } from '../utils/passwordPolicy';
+import { passwordError } from '../../shared/passwordPolicy';
 import NewPasswordFields from './NewPasswordFields';
 
 export interface PasswordRecoveryProps {

@@ -8,7 +8,7 @@ import { Avatar } from '../../components/Avatar';
 import { Icons } from '../../components/Icons';
 import { useFeedback } from '../../state/feedback';
 import { useSession } from '../../state/session';
-import { channels } from './categories';
+import { channels } from '../../../shared/forum';
 import { PostEditor } from './PostEditor';
 
 const MAX_IMAGES = 5;

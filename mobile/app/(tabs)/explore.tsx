@@ -1,305 +1,86 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import {
-  View,
-  Text,
-  TextInput,
-  FlatList,
-  StyleSheet,
-  ActivityIndicator,
-  Pressable,
-  useWindowDimensions,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import api from '@/services/api/client';
-import { Button, Row } from '@/components/common/Screen';
-import { Novel } from '@/types';
-import { getNovels } from '@/services/api/novelService';
-import { useColorScheme } from '@/components/useColorScheme';
-import Colors from '@/constants/Colors';
-import NovelCard from '@/components/novel/NovelCard';
-import MonochromeIcon from '@/components/common/MonochromeIcon';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { NovelTile, gridStyles, useGrid } from '@/components/novel/NovelTile';
+import { Button, Choices, Empty, Frame, IconButton, Input, Loading, Notice, Sheet, Txt } from '@/components/ui';
+import { errorMessage } from '@/services/api/client';
+import { getGenres, searchCatalog } from '@/services/api/novelService';
+import type { Novel } from '@/types';
 
-
-
-
-const SORTS = [
-  { label: 'Đọc nhiều', value: 'reads' },
-  { label: 'Đánh giá', value: 'rating' },
-  { label: 'Mới nhất', value: 'newest' },
-];
+const sorts = [['reads', 'Đọc nhiều'], ['new', 'Mới đăng'], ['rating', 'Điểm cao'], ['bookmarks', 'Lưu nhiều']] as const;
+const statuses = [['all', 'Mọi trạng thái'], ['ongoing', 'Đang ra'], ['completed', 'Trọn bộ']] as const;
+const types = [['all', 'Mọi độ dài'], ['series', 'Truyện dài'], ['oneshot', 'Truyện ngắn']] as const;
+const blank = { genre: '', sort: 'reads', status: 'all', type: 'all' };
+const nameOf = (options: ReadonlyArray<readonly [string, string]>, id: string) => options.find(option => option[0] === id)?.[1] || id;
 
 export default function ExploreScreen() {
-  const { width } = useWindowDimensions();
-  const columns = Math.max(2, Math.min(4, Math.floor(width / 190)));
-  const CARD_WIDTH = (width - 32 - 12 * (columns - 1)) / columns;
-  const colorScheme = useColorScheme();
-  const colors = Colors[colorScheme];
+  const params = useLocalSearchParams<{ genre?: string; q?: string }>();
+  const router = useRouter();
+  const [query, setQuery] = useState(params.q || '');
+  const [filters, setFilters] = useState({ ...blank, genre: params.genre || '' });
+  const [genres, setGenres] = useState<string[]>([]);
+  const [filtering, setFiltering] = useState(false);
+  const { columns, width, onLayout } = useGrid();
+  const catalog = useCatalog(query, filters);
 
-  const [novels, setNovels] = useState<Novel[]>([]);
-  const [loadError, setLoadError] = useState('');
-  const [loading, setLoading] = useState<boolean>(true);
-  const [searchQuery, setSearchQuery] = useState<string>('');
-  const [selectedGenre, setSelectedGenre] = useState<string>('Tất cả');
-  const [genres, setGenres] = useState(['Tất cả']);
-  const [status, setStatus] = useState('all');
-  const [kind, setKind] = useState('all');
-  const [selectedSort, setSelectedSort] = useState<string>('reads');
+  useEffect(() => { void getGenres().then(setGenres).catch(() => {}); }, []);
+  // Mở từ một thể loại hay một thẻ ở trang khác thì tìm đúng thứ đó, bỏ bộ lọc cũ.
+  useEffect(() => {
+    if (params.genre === undefined && params.q === undefined) return;
+    setFilters({ ...blank, genre: params.genre || '' });
+    setQuery(params.q || '');
+    router.setParams({ genre: undefined, q: undefined });
+  }, [params.genre, params.q]);
 
-  const load = async () => {
-    setLoading(true); setLoadError('');
-    try { const [list, categories] = await Promise.all([getNovels(), api.get<{ name: string }[]>('/genres')]); setNovels(list); setGenres(['Tất cả', ...categories.data.map(g => g.name)]); }
-    catch { setLoadError('Không thể tải truyện. Chạm để thử lại.'); }
-    finally { setLoading(false); }
-  };
-  useEffect(() => { void load(); }, []);
+  const active = [filters.genre, filters.status !== 'all' && nameOf(statuses, filters.status), filters.type !== 'all' && nameOf(types, filters.type)].filter(Boolean);
+  const set = (name: keyof typeof blank) => (value: string) => setFilters(current => ({ ...current, [name]: value }));
+  return <Frame edges={['top']}>
+    <View style={styles.search}>
+      <View style={{ flex: 1 }}><Input accessibilityLabel="Tìm truyện" placeholder="Tìm truyện, tác giả, thẻ" value={query} onChangeText={setQuery} returnKeyType="search" autoCorrect={false} maxLength={100} /></View>
+      {!!query && <IconButton icon="close" label="Xóa chữ đang tìm" onPress={() => setQuery('')} />}
+      <IconButton icon="filter" label="Bộ lọc và sắp xếp" active={active.length > 0} onPress={() => setFiltering(true)} />
+    </View>
+    <View style={styles.body} onLayout={onLayout}>
+      {width > 0 && <FlatList key={columns} data={catalog.novels} numColumns={columns} keyExtractor={novel => String(novel.id)} renderItem={({ item }) => <NovelTile novel={item} width={width} />}
+        columnWrapperStyle={gridStyles.row} contentContainerStyle={[gridStyles.rows, styles.list]} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
+        refreshing={catalog.loading && catalog.novels.length > 0} onRefresh={catalog.reload} onEndReached={catalog.more} onEndReachedThreshold={0.6}
+        ListHeaderComponent={<View style={{ gap: 8 }}><Notice message={catalog.error} onRetry={catalog.reload} />
+          {!catalog.error && !(catalog.loading && !catalog.novels.length) && <Txt kind="small" muted>{[`${catalog.total.toLocaleString('vi-VN')} truyện`, ...active, `xếp theo ${nameOf(sorts, filters.sort).toLocaleLowerCase('vi')}`].join(', ')}</Txt>}</View>}
+        ListEmptyComponent={catalog.loading ? <Loading /> : catalog.error ? null : <Empty icon="search" title="Không tìm thấy truyện"><Txt muted style={{ textAlign: 'center' }}>Thử từ ngắn hơn hoặc bỏ bớt bộ lọc.</Txt>
+          <Button title="Xóa bộ lọc" onPress={() => { setQuery(''); setFilters(blank); }} /></Empty>}
+        ListFooterComponent={catalog.loadingMore ? <ActivityIndicator accessibilityLabel="Đang tải thêm" /> : null} />}
+    </View>
+    <Sheet title="Bộ lọc" visible={filtering} onClose={() => setFiltering(false)}>
+      <Choices label="Sắp xếp" options={sorts} value={filters.sort as typeof sorts[number][0]} onChange={set('sort')} />
+      <Choices label="Trạng thái" options={statuses} value={filters.status as typeof statuses[number][0]} onChange={set('status')} />
+      <Choices label="Độ dài" options={types} value={filters.type as typeof types[number][0]} onChange={set('type')} />
+      <Choices label="Thể loại" options={[['', 'Tất cả'] as const, ...genres.map(genre => [genre, genre] as const)]} value={filters.genre} onChange={set('genre')} />
+      <Button kind="primary" title={`Xem ${catalog.total.toLocaleString('vi-VN')} truyện`} busy={catalog.loading} onPress={() => setFiltering(false)} />
+    </Sheet>
+  </Frame>;
+}
 
-  const filteredNovels = useMemo(() => {
-    let result = [...novels];
-
-    // Filter theo từ khoá
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      result = result.filter(
-        (n: Novel) =>
-          n.title.toLowerCase().includes(q) ||
-          (n.author || n.author_name || '').toLowerCase().includes(q) ||
-          (n.tags || []).some((t: string) => t.toLowerCase().includes(q))
-      );
+/** Tìm trên máy chủ theo từng trang; chờ ngừng gõ mới hỏi, kết quả đến trễ thì bỏ. */
+function useCatalog(query: string, filters: typeof blank) {
+  const [state, setState] = useState({ novels: [] as Novel[], total: 0, page: 0, hasMore: false, loading: true, loadingMore: false, error: '' });
+  const generation = useRef(0);
+  const load = useCallback(async (page: number) => {
+    const current = page === 1 ? ++generation.current : generation.current;
+    setState(previous => ({ ...previous, error: '', ...(page === 1 ? { loading: true } : { loadingMore: true }) }));
+    try {
+      const result = await searchCatalog({ ...filters, genre: filters.genre || undefined, q: query.trim() || undefined, page, limit: 20 });
+      if (current !== generation.current) return;
+      setState(previous => ({ ...result, loading: false, loadingMore: false, error: '', novels: page === 1 ? result.novels : [...previous.novels, ...result.novels.filter(novel => !previous.novels.some(old => old.id === novel.id))] }));
+    } catch (error) {
+      if (current === generation.current) setState(previous => ({ ...previous, loading: false, loadingMore: false, error: errorMessage(error) }));
     }
-
-    // Filter theo thể loại
-    if (selectedGenre !== 'Tất cả') {
-      result = result.filter(
-        (n: Novel) =>
-          (n.genre || '').toLowerCase().includes(selectedGenre.toLowerCase()) ||
-          (n.tags || []).some((t: string) => t.toLowerCase().includes(selectedGenre.toLowerCase()))
-      );
-    }
-
-    if (status !== 'all') result = result.filter(n => n.status === status || (status === 'ongoing' && n.status === 'active'));
-    if (kind !== 'all') result = result.filter(n => n.type === kind);
-    // Sắp xếp
-    if (selectedSort === 'reads') {
-      result.sort((a: Novel, b: Novel) => (b.reads || 0) - (a.reads || 0));
-    } else if (selectedSort === 'rating') {
-      result.sort((a: Novel, b: Novel) => (Number(b.rating) || 0) - (Number(a.rating) || 0));
-    } else if (selectedSort === 'newest') {
-      result.sort((a: Novel, b: Novel) => (b.id || 0) - (a.id || 0));
-    }
-
-    return result;
-  }, [novels, searchQuery, selectedGenre, selectedSort, status, kind]);
-
-  return (
-    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]} edges={['top']}>
-      {/* Search Header */}
-      <View style={[styles.headerContainer, { borderBottomColor: colors.border }]}>
-        <View
-          style={[
-            styles.searchBar,
-            { backgroundColor: colors.card, borderColor: colors.border },
-          ]}
-        >
-          <MonochromeIcon name="search" size={18} color={colors.textMuted} />
-          <TextInput
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-            placeholder="Tìm tên truyện, tác giả, tag..."
-            placeholderTextColor={colors.textMuted}
-            style={[styles.searchInput, { color: colors.text }]}
-            clearButtonMode="while-editing"
-          />
-          {searchQuery ? (
-            <Pressable onPress={() => setSearchQuery('')}>
-              <MonochromeIcon name="x" size={16} color={colors.textMuted} />
-            </Pressable>
-          ) : null}
-        </View>
-
-        {/* Filter Pills */}
-        <FlatList
-          data={genres}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          keyExtractor={(item) => item}
-          contentContainerStyle={styles.filterPillList}
-          renderItem={({ item }) => {
-            const active = selectedGenre === item;
-            return (
-              <Pressable
-                onPress={() => setSelectedGenre(item)}
-                style={[
-                  styles.filterPill,
-                  {
-                    backgroundColor: active ? colors.tint : colors.card,
-                    borderColor: active ? colors.tint : colors.border,
-                  },
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.filterPillText,
-                    { color: active ? colors.background : colors.text },
-                  ]}
-                >
-                  {item}
-                </Text>
-              </Pressable>
-            );
-          }}
-        />
-
-        <Row><Button title={{ all: 'Mọi trạng thái', ongoing: 'Đang viết', completed: 'Hoàn thành', paused: 'Tạm dừng' }[status] || ''} onPress={() => setStatus(({ all: 'ongoing', ongoing: 'completed', completed: 'paused', paused: 'all' } as Record<string, string>)[status])} /><Button title={{ all: 'Mọi loại truyện', series: 'Truyện dài', oneshot: 'Oneshot' }[kind] || ''} onPress={() => setKind(({ all: 'series', series: 'oneshot', oneshot: 'all' } as Record<string, string>)[kind])} /></Row>
-        {/* Sort Row */}
-        <View style={styles.sortRow}>
-          <Text style={[styles.resultCount, { color: colors.textMuted }]}>
-            {filteredNovels.length} tác phẩm
-          </Text>
-          <View style={styles.sortOptions}>
-            {SORTS.map((s) => {
-              const active = selectedSort === s.value;
-              return (
-                <Pressable
-                  key={s.value}
-                  onPress={() => setSelectedSort(s.value)}
-                  style={[
-                    styles.sortBtn,
-                    active && { borderBottomColor: colors.tint, borderBottomWidth: 2 },
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.sortBtnText,
-                      { color: active ? colors.tint : colors.textMuted, fontWeight: active ? '700' : '500' },
-                    ]}
-                  >
-                    {s.label}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
-        </View>
-      </View>
-
-      {loadError ? <Pressable onPress={load} style={{ padding: 16 }}><Text style={{ color: colors.accent }}>{loadError}</Text></Pressable> : null}
-      {/* Novel Grid */}
-      {loading ? (
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={colors.tint} />
-        </View>
-      ) : filteredNovels.length === 0 ? (
-        <View style={styles.emptyContainer}>
-          <MonochromeIcon name="search" size={40} color={colors.textMuted} />
-          <Text style={[styles.emptyTitle, { color: colors.text }]}>Không tìm thấy truyện</Text>
-          <Text style={[styles.emptySubtitle, { color: colors.textMuted }]}>
-            Hãy thử tìm kiếm với từ khoá hoặc thể loại khác.
-          </Text>
-        </View>
-      ) : (
-        <FlatList
-          key={`catalog-${columns}`}
-          refreshing={loading}
-          onRefresh={load}
-          keyboardDismissMode="on-drag"
-          data={filteredNovels}
-          numColumns={columns}
-          keyExtractor={(item) => String(item.id)}
-          contentContainerStyle={styles.gridContent}
-          columnWrapperStyle={styles.columnWrapper}
-          renderItem={({ item }) => (
-            <NovelCard novel={item} width={CARD_WIDTH} />
-          )}
-        />
-      )}
-    </SafeAreaView>
-  );
+  }, [query, filters]);
+  useEffect(() => { const timer = setTimeout(() => void load(1), 250); return () => clearTimeout(timer); }, [load]);
+  return { ...state, reload: () => void load(1), more: () => { if (state.hasMore && !state.loading && !state.loadingMore) void load(state.page + 1); } };
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-  },
-  headerContainer: {
-    paddingHorizontal: 16,
-    paddingTop: 10,
-    paddingBottom: 8,
-    borderBottomWidth: 1,
-  },
-  searchBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 12,
-    height: 42,
-    borderRadius: 8,
-    borderWidth: 1,
-  },
-  searchInput: {
-    flex: 1,
-    fontSize: 14,
-    marginLeft: 8,
-    paddingVertical: 0,
-  },
-  filterPillList: {
-    paddingVertical: 10,
-    gap: 8,
-  },
-  filterPill: {
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-    borderRadius: 16,
-    borderWidth: 1,
-  },
-  filterPillText: {
-    fontSize: 11,
-    fontWeight: '600',
-  },
-  sortRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: 4,
-  },
-  resultCount: {
-    fontSize: 12,
-  },
-  sortOptions: {
-    flexDirection: 'row',
-    gap: 12,
-  },
-  sortBtn: {
-    paddingVertical: 4,
-    paddingHorizontal: 2,
-  },
-  sortBtnText: {
-    fontSize: 12,
-  },
-  loadingContainer: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  emptyContainer: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 32,
-  },
-  emptyTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    marginTop: 12,
-  },
-  emptySubtitle: {
-    fontSize: 13,
-    textAlign: 'center',
-    marginTop: 4,
-  },
-  gridContent: {
-    padding: 16,
-  },
-  columnWrapper: {
-    justifyContent: 'space-between',
-    marginBottom: 16,
-  },
+  search: { flexDirection: 'row', alignItems: 'center', paddingLeft: 16, paddingRight: 6, paddingTop: 10, paddingBottom: 8 },
+  body: { flex: 1, marginHorizontal: 16 },
+  list: { paddingTop: 6, paddingBottom: 32 },
 });

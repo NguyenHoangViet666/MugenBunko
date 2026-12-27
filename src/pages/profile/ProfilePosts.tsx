@@ -5,9 +5,8 @@ import { paths } from '../../app/paths';
 import { PageError, PageLoading } from '../../components/LoadState';
 import { useRemote } from '../../hooks/useRemote';
 import type { ForumPost } from '../../types';
-import { timeAgo } from '../../utils/timeAgo';
-import { categoryName } from '../forum/categories';
-import { excerpt } from '../forum/postContent';
+import { timeAgo } from '../../../shared/timeAgo';
+import { categoryName, excerpt } from '../../../shared/forum';
 
 const PAGE_SIZE = 20;
 

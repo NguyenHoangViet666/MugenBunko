@@ -8,7 +8,7 @@ import { themeNames, usePreferences } from '../state/preferences';
 import { useReading } from '../state/reading';
 import { useSession } from '../state/session';
 import { getLastReading } from '../utils/lastReading';
-import { calculateUserLevel } from '../utils/levelHelper';
+import { calculateUserLevel } from '../../shared/levels';
 import { Avatar } from './Avatar';
 import BunkoCover from './BunkoCover';
 import { Icons } from './Icons';

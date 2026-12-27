@@ -23,7 +23,8 @@ App có thêm bộ chọn ảnh, xử lý ảnh và WebView cho trình soạn th
 
 ## Các luồng đã có
 
-- Đăng nhập, đăng ký và xác thực email OTP.
+- Khách xem và đọc truyện không cần đăng nhập; tới thao tác cần tài khoản app mới mời đăng nhập rồi quay lại đúng chỗ.
+- Đăng nhập, đăng ký và xác thực email OTP; quên mật khẩu qua OTP email, đổi mật khẩu trong Cài đặt.
 - Trang chủ, tìm kiếm theo tên/tác giả/tag, lọc thể loại và sắp xếp.
 - Chi tiết truyện, mục lục theo tập, bookmark đồng bộ với web.
 - Đọc và chuyển chương; ảnh minh hoạ và định dạng; khôi phục vị trí theo đoạn; cỡ chữ, font, màu nền và giãn dòng.
@@ -34,18 +35,36 @@ App có thêm bộ chọn ảnh, xử lý ảnh và WebView cho trình soạn th
 - Hồ sơ người dùng, theo dõi tác giả, tìm bạn và gửi/chấp nhận/huỷ lời mời kết bạn.
 - Chat realtime, trạng thái online, lịch sử tin nhắn phân trang và tải lại khi kết nối trở lại.
 - Studio: tạo/sửa/xoá truyện, quản lý tập/chương, soạn trực quan, ảnh từ thư viện, tự lưu nháp trên máy, gửi duyệt, hẹn giờ, xem và khôi phục phiên bản, thông báo tới độc giả.
+- Bầu chọn mod: ứng cử, bỏ phiếu tín nhiệm, đánh giá hội đồng, chốt kết quả và bổ nhiệm.
 - Kiểm duyệt: đọc/duyệt/trả chương về nháp, xử lý báo cáo bình luận.
 - Quản trị: khoá/mở tài khoản và truyện, phân quyền, duyệt tác giả, sự kiện, nội quy, thể loại và gộp tags.
 - Thông báo cá nhân, đánh dấu đã đọc, sự kiện, tin tác giả và nội quy cộng đồng.
 - Sửa hồ sơ, giao diện sáng/tối/theo thiết bị; tab bar tính safe area và lưới điện thoại/tablet.
 
-Mở Studio, bạn bè/chat, thông báo, bộ sưu tập và quản trị từ tab **Cá nhân**. Tủ sách có lối vào bộ sưu tập; diễn đàn có lối vào chat. Màn hình quản trị hiển thị theo vai trò; backend kiểm tra quyền trên các thao tác.
+Mở Studio, bạn bè/chat, thông báo, bộ sưu tập, bầu chọn, cài đặt và quản trị từ tab **Cá nhân**. Tủ sách có lối vào bộ sưu tập; diễn đàn có lối vào chat. Màn hình quản trị hiển thị theo vai trò; backend kiểm tra quyền trên các thao tác.
+
+## Tổ chức mã nguồn
+
+```text
+mobile/
+├── app/                # Màn hình, tên file là đường dẫn (Expo Router)
+└── src/
+    ├── components/ui/  # Nút, ô nhập, thẻ, tab, bảng trượt... dùng ở mọi màn hình
+    ├── components/     # Phần riêng của từng mảng: reader, studio, staff, elections...
+    ├── theme/          # Màu, cỡ chữ, khoảng cách, phông
+    ├── context/        # Phiên đăng nhập, giao diện, thông báo nhanh
+    ├── hooks/          # Tải dữ liệu, danh sách phân trang
+    ├── services/       # API, socket, lưu trên máy
+    └── utils/
+```
+
+Phông Be Vietnam Pro và Literata được đóng kèm trong app. Quy tắc phải giống web nằm ở `shared/` tại thư mục gốc.
 
 ## Lưu và đồng bộ
 
 Token native được lưu trong SecureStore; khi nâng cấp, token AsyncStorage cũ được chuyển sang kho an toàn trước khi xóa bản cũ. Expo web dùng cookie HttpOnly. Logout thu hồi phiên trên backend và cần kết nối mạng. Cần rebuild ứng dụng native sau khi thêm SecureStore; API production phải là HTTPS.
 
-Tiến độ và bản nháp được tách theo ID tài khoản. Vị trí đọc được lưu cục bộ trước; cập nhật chưa gửi sẽ thử lại khi đọc tiếp hoặc mở lại trang chủ/tủ sách. Server dùng thời điểm cập nhật để tránh vị trí cũ ghi đè vị trí mới. Bookmark và bộ sưu tập lưu qua server; thay đổi các mục này cần mạng.
+Tiến độ và bản nháp được tách theo ID tài khoản. Vị trí đọc của khách nằm riêng trên máy và được gộp vào tài khoản khi đăng nhập. Vị trí đọc được lưu cục bộ trước; cập nhật chưa gửi sẽ thử lại khi đọc tiếp hoặc mở lại trang chủ/tủ sách. Server dùng thời điểm cập nhật để tránh vị trí cũ ghi đè vị trí mới. Bookmark và bộ sưu tập lưu qua server; thay đổi các mục này cần mạng.
 
 Chương được ghi nhận hoàn thành qua phiên đọc server khi app đang hoạt động, đủ thời gian và đã tới cuối chương. Mở chương cuối không tự được tính hoàn thành cả truyện. Bản nháp Studio chưa gửi được lưu riêng và có lựa chọn khôi phục khi mở lại.
 
@@ -64,7 +83,7 @@ npm run test:mobile
 npm run test:mobile:browser
 ```
 
-Các kiểm tra API và trình duyệt cần MySQL theo cấu hình `server/.env`; chúng dùng database thử nghiệm tách biệt và tự dọn sau khi chạy. Kiểm tra trình duyệt xuất Expo web với backend thử nghiệm, mô phỏng điện thoại/tablet và lưu ảnh vào `artifacts/mobile/`. Mặc định dùng Edge trên Windows; đặt `UPGRADE_BROWSER_PATH` nếu cần trỏ tới Chromium khác.
+Các kiểm tra API và trình duyệt cần MySQL theo cấu hình `server/.env`; chúng dùng database thử nghiệm tách biệt và tự dọn sau khi chạy. Kiểm tra trình duyệt xuất Expo web với backend thử nghiệm, mô phỏng điện thoại/tablet và lưu ảnh vào `artifacts/mobile/`. Trình duyệt là Edge, Chrome hoặc Chromium có sẵn trên máy; đặt `UPGRADE_BROWSER_PATH` để chỉ định file chạy khác.
 
 Bundle trong `mobile/dist/` là kết quả đóng gói JavaScript, không phải APK/IPA đã ký. Trước khi phát hành, kiểm tra trên Android/iOS thật: bàn phím, chọn ảnh, soạn chương, thao tác chạm, chuyển nền và khôi phục phiên. Kiểm tra trình duyệt không thay thế kiểm tra thiết bị native.
 

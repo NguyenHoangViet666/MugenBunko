@@ -1,130 +1,80 @@
-import ImageUpload from '@/components/common/ImageUpload';
-import React, { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useFocusEffect } from 'expo-router';
-import api from '@/services/api/client';
-import { useRouter } from 'expo-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, FlatList, Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { categoryName, channels, excerpt, postImages } from '../../../shared/forum';
+import { timeAgo } from '../../../shared/timeAgo';
+import { NewPostSheet } from '@/components/discussion/NewPostSheet';
+import { Avatar, Button, Empty, Facts, Frame, IconButton, Input, Loading, Notice, Segmented, Txt, usePalette } from '@/components/ui';
 import { useAuth } from '@/context/AuthContext';
-import { Button, confirmAction } from '@/components/common/Screen';
-import RichContent from '@/components/common/RichContent';
-import { ForumPost } from '@/types';
-import Colors from '@/constants/Colors';
-import { useColorScheme } from '@/components/useColorScheme';
+import api, { assetUrl, errorMessage } from '@/services/api/client';
+import type { ForumPost } from '@/types';
 
-type Reply = { id: number; user_id: number; parent_id?: number; text: string; author_displayname?: string; author_username?: string; replies?: Reply[] };
-type Post = ForumPost & { image_url?: string; is_liked?: boolean | number; restrictComments?: boolean; comments?: Reply[] };
-const plain = (s: string) => s.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&');
-const message = (e: any) => e.response?.data?.error || 'Không thể kết nối. Vui lòng thử lại.';
+const filters = [['', 'Tất cả'] as const, ...channels.map(({ id, name }) => [id, name] as const)];
 
 export default function CommunityScreen() {
-  const c = Colors[useColorScheme()];
-  const { user } = useAuth(); const router = useRouter();
-  const [replyTo, setReplyTo] = useState<Reply | null>(null);
-  const [posts, setPosts] = useState<Post[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [next, setNext] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [selected, setSelected] = useState<Post | null>(null);
-  const [compose, setCompose] = useState(false);
-  const [title, setTitle] = useState('');
-  const [content, setContent] = useState('');
-  const [imageUrl, setImageUrl] = useState('');
-  const [category, setCategory] = useState('Thảo luận');
-  const [comment, setComment] = useState('');
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await api.get<Post[]>('/forum/posts', { params: { comments: 'none', limit: 20 } });
-      setPosts(res.data); setNext(res.headers['x-next-page'] || null); setError('');
-    } catch (e) { setError(message(e)); } finally { setLoading(false); }
-  }, []);
-  useFocusEffect(useCallback(() => { void load(); }, [load]));
-  const open = async (id: number) => {
-    if (busy) return;
-    setBusy(true);
-    try { setSelected((await api.get<Post>(`/forum/posts/${id}`)).data); setComment(''); setReplyTo(null); }
-    catch (e) { Alert.alert('Lỗi', message(e)); } finally { setBusy(false); }
-  };
-  const send = async () => {
-    if (busy) return;
-    setBusy(true);
-    try {
-      if (compose) {
-        if (!title.trim() || !content.trim()) return;
-        await api.post('/forum/posts', { title: title.trim(), content: content.trim(), category, imageUrl: imageUrl || undefined });
-        setCompose(false); setTitle(''); setContent(''); setImageUrl(''); await load();
-      } else if (selected && comment.trim()) {
-        await api.post(`/forum/posts/${selected.id}/comments`, { text: comment.trim(), parentId: replyTo?.parent_id || replyTo?.id, replyToUserId: replyTo?.user_id });
-        setComment(''); setReplyTo(null);
-        setPosts(list => list.map(p => p.id === selected.id ? { ...p, comments_count: Number(p.comments_count || 0) + 1 } : p));
-        setSelected((await api.get<Post>(`/forum/posts/${selected.id}`)).data);
-      }
-    } catch (e) { Alert.alert('Không thể gửi', message(e)); } finally { setBusy(false); }
-  };
-  const like = async () => {
-    if (!selected || busy) return;
-    setBusy(true);
-    try {
-      const { data } = await api.post(`/forum/posts/${selected.id}/like`);
-      const updated = { ...selected, is_liked: data.liked, likes_count: Math.max(0, Number(selected.likes_count || 0) + (data.liked ? 1 : -1)) };
-      setSelected(updated); setPosts(list => list.map(p => p.id === updated.id ? { ...p, ...updated } : p));
-    } catch (e) { Alert.alert('Lỗi', message(e)); } finally { setBusy(false); }
-  };
-  const more = async () => {
-    if (!next || busy) return;
-    setBusy(true);
-    try {
-      const res = await api.get<Post[]>('/forum/posts', { params: { page: next, limit: 20, comments: 'none' } });
-      setPosts(list => [...list, ...res.data.filter(p => !list.some(old => old.id === p.id))]);
-      setNext(res.headers['x-next-page'] || null);
-    } catch (e) { Alert.alert('Lỗi', message(e)); } finally { setBusy(false); }
-  };
-  const button = (label: string, action: () => void, disabled = false) => <Pressable accessibilityRole="button" disabled={disabled} onPress={action} style={[s.button, { backgroundColor: c.tint, opacity: disabled ? 0.5 : 1 }]}><Text style={{ color: c.background, fontWeight: '700' }}>{label}</Text></Pressable>;
-  const reply = (r: Reply) => <View key={r.id} style={[s.reply, { borderColor: c.border }]}><Text style={{ color: c.text, fontWeight: '700' }}>{r.author_displayname || r.author_username}</Text><Text selectable style={{ color: c.text, marginTop: 6 }}>{plain(r.text)}</Text><Button title="Trả lời" onPress={() => setReplyTo(r)} />{r.replies?.map(reply)}</View>;
-  return <SafeAreaView style={[s.screen, { backgroundColor: c.background }]} edges={['top']}>
-    <View style={s.header}><Text style={[s.heading, { color: c.text }]}>DIỄN ĐÀN MUGEN</Text><Button title="Bạn bè & chat" onPress={() => router.push('/social' as any)} />{button('Viết bài', () => setCompose(true))}</View>
-    {error ? <View style={s.header}><Text style={{ color: c.text, flex: 1 }}>{error}</Text>{button('Thử lại', load)}</View> : null}
-    <FlatList data={posts} refreshing={loading} onRefresh={load} keyExtractor={p => String(p.id)} contentContainerStyle={s.list}
-      ListEmptyComponent={<Text style={{ color: c.textMuted, textAlign: 'center', padding: 30 }}>{loading ? 'Đang tải…' : error ? '' : 'Chưa có bài viết. Chia sẻ đầu tiên nhé!'}</Text>}
-      ListFooterComponent={next ? button(busy ? 'Đang tải…' : 'Xem thêm', more, busy) : null}
-      renderItem={({ item }) => <Pressable accessibilityRole="button" onPress={() => open(item.id)} style={[s.card, { backgroundColor: c.card, borderColor: c.border }]}>
-        <Text style={{ color: c.textMuted }}>{item.category} · {item.author_displayname || item.author_username}</Text>
-        <Text style={[s.heading, { color: c.text, marginVertical: 10 }]}>{item.title}</Text>
-        <Text numberOfLines={3} style={{ color: c.textSecondary }}>{plain(item.content || '')}</Text>
-        <Text style={{ color: c.textMuted, marginTop: 14 }}>{item.likes_count || 0} thích · {item.comments_count || 0} phản hồi</Text>
-      </Pressable>} />
-    <Modal visible={compose || !!selected} animationType="slide" onRequestClose={() => { if (!busy) { setCompose(false); setSelected(null); } }}>
-      <SafeAreaView style={[s.screen, { backgroundColor: c.background }]}>
-        <KeyboardAvoidingView style={s.screen} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-          <View style={s.header}><Text style={[s.heading, { color: c.text }]}>{compose ? 'Bài viết mới' : 'Thảo luận'}</Text>{button('Đóng', () => { setCompose(false); setSelected(null); }, busy)}</View>
-          <ScrollView contentContainerStyle={s.list} keyboardShouldPersistTaps="handled">
-            {compose ? <>
-              <TextInput accessibilityLabel="Tiêu đề" placeholder="Tiêu đề" placeholderTextColor={c.textMuted} value={title} onChangeText={setTitle} maxLength={200} style={[s.input, { color: c.text, borderColor: c.border }]} />
-              <View style={s.categories}>{['Thảo luận', 'Review', 'Giao lưu'].map(t => <Pressable key={t} onPress={() => setCategory(t)} style={s.button}><Text style={{ color: c.text, fontWeight: category === t ? '800' : '400' }}>{t}</Text></Pressable>)}</View>
-              <ImageUpload value={imageUrl} onChange={setImageUrl} />
-              <TextInput accessibilityLabel="Nội dung" placeholder="Chia sẻ của bạn…" placeholderTextColor={c.textMuted} multiline textAlignVertical="top" value={content} onChangeText={setContent} maxLength={20000} style={[s.input, { minHeight: 200, color: c.text, borderColor: c.border }]} />
-            </> : selected ? <>
-              <Text style={[s.heading, { color: c.text }]}>{selected.title}</Text><RichContent html={selected.content + (selected.image_url ? `<figure><img src="${selected.image_url}" /></figure>` : '')} color={c.text} />
-              {button(`${selected.is_liked ? 'Bỏ thích' : 'Thích'} · ${selected.likes_count || 0}`, like, busy)}
-              {selected.comments?.map(reply)}
-              {replyTo && <Button title={`Trả lời ${replyTo.author_displayname || replyTo.author_username} · Huỷ`} onPress={() => setReplyTo(null)} />}
-              {(selected.author_id === user?.id || user?.roles.includes('admin')) && <Button title="Xoá bài viết" danger disabled={busy} onPress={() => confirmAction('Xoá bài viết?', () => {
-                setBusy(true); api.delete(`/forum/posts/${selected.id}`).then(async () => { setSelected(null); await load(); }).catch(e => Alert.alert('Lỗi', message(e))).finally(() => setBusy(false));
-              })} />}
-              {user?.roles.includes('admin') && <Button title={selected.restrictComments ? 'Mở bình luận' : 'Giới hạn bình luận'} disabled={busy} onPress={() => {
-                setBusy(true); api.put(`/forum/posts/${selected.id}/restrict-comments`, { restrict: !selected.restrictComments }).then(({ data }) => setSelected({ ...selected, restrictComments: data.restrictComments })).catch(e => Alert.alert('Lỗi', message(e))).finally(() => setBusy(false));
-              }} />}
-              {selected.restrictComments ? <Text style={{ color: c.textMuted }}>Bài viết giới hạn người được bình luận.</Text> : null}
-              <TextInput accessibilityLabel="Bình luận" placeholder="Viết bình luận…" placeholderTextColor={c.textMuted} multiline value={comment} onChangeText={setComment} maxLength={5000} style={[s.input, { color: c.text, borderColor: c.border }]} />
-            </> : null}
-            {button(busy ? 'Đang gửi…' : compose ? 'Đăng bài' : 'Gửi bình luận', send, busy || (compose ? !title.trim() || !content.trim() : !comment.trim() || (!!selected?.restrictComments && !user?.roles.some(r => r === 'admin' || r === 'moderator'))))}
-          </ScrollView>
-        </KeyboardAvoidingView>
-      </SafeAreaView>
-    </Modal>
-    {busy && !selected && !compose ? <ActivityIndicator color={c.tint} /> : null}
-  </SafeAreaView>;
+  const { q } = useLocalSearchParams<{ q?: string }>();
+  const { user } = useAuth();
+  const router = useRouter();
+  const [query, setQuery] = useState('');
+  const [searching, setSearching] = useState(false);
+  const [category, setCategory] = useState('');
+  const [writing, setWriting] = useState(false);
+  const posts = usePosts(query, category);
+  useEffect(() => { if (q === undefined) return; setQuery(q); setSearching(true); setCategory(''); router.setParams({ q: undefined }); }, [q]);
+  return <Frame edges={['top']}>
+    <View style={styles.header}>
+      <Txt kind="title" style={{ flex: 1 }}>Diễn đàn</Txt>
+      <IconButton icon={searching ? 'close' : 'search'} label={searching ? 'Đóng tìm kiếm' : 'Tìm bài viết'} onPress={() => { setSearching(value => !value); setQuery(''); }} />
+      <Button kind="primary" icon="pen" title="Viết bài" onPress={() => user ? setWriting(true) : router.push('/login')} style={{ marginRight: 10 }} />
+    </View>
+    {searching && <View style={styles.search}><Input accessibilityLabel="Tìm bài viết" placeholder="Tìm bài viết hoặc #thẻ" value={query} onChangeText={setQuery} autoFocus autoCorrect={false} returnKeyType="search" maxLength={100} /></View>}
+    <View style={styles.channels}><Segmented label="Chuyên mục" options={filters} value={category as typeof filters[number][0]} onChange={setCategory} /></View>
+    <FlatList data={posts.items} keyExtractor={post => String(post.id)} renderItem={({ item }) => <PostCard post={item} />} contentContainerStyle={styles.list}
+      refreshing={posts.loading && posts.items.length > 0} onRefresh={posts.reload} onEndReached={posts.more} onEndReachedThreshold={0.6}
+      ListHeaderComponent={<Notice message={posts.error} onRetry={posts.reload} />}
+      ListEmptyComponent={posts.loading ? <Loading /> : posts.error ? null : <Empty icon="forum" title={query ? 'Không tìm thấy bài viết' : 'Chưa có bài viết'}>{query ? 'Thử từ khóa khác hoặc chọn mục Tất cả.' : 'Viết bài đầu tiên của chuyên mục này.'}</Empty>}
+      ListFooterComponent={posts.loadingMore ? <ActivityIndicator accessibilityLabel="Đang tải thêm" /> : null} />
+    <NewPostSheet visible={writing} category={category} onClose={() => setWriting(false)} onPosted={() => { setWriting(false); posts.reload(); }} />
+  </Frame>;
 }
-const s = StyleSheet.create({ screen: { flex: 1 }, header: { padding: 16, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12 }, heading: { fontSize: 18, fontWeight: '800', flexShrink: 1 }, list: { padding: 16, gap: 16, paddingBottom: 32 }, card: { borderWidth: 1, borderRadius: 12, padding: 16 }, button: { minHeight: 44, padding: 12, borderRadius: 8, alignItems: 'center', justifyContent: 'center' }, input: { borderWidth: 1, borderRadius: 8, padding: 14, fontSize: 16, minHeight: 48 }, categories: { flexDirection: 'row', flexWrap: 'wrap' }, reply: { padding: 12, borderLeftWidth: 2, gap: 8 } });
+
+function PostCard({ post }: { post: ForumPost }) {
+  const router = useRouter();
+  const palette = usePalette();
+  const images = postImages(post);
+  return <Pressable accessibilityRole="link" accessibilityLabel={post.title} onPress={() => router.push(`/post/${post.id}`)} style={({ pressed }) => [styles.post, { borderTopColor: palette.border, opacity: pressed ? 0.65 : 1 }]}>
+    <View style={styles.author}><Avatar seed={post.author_avatar_seed || post.author_username} name={post.author_displayname} size={32} />
+      <View style={{ flex: 1 }}><Txt kind="strong" lines={1}>{post.author_displayname || post.author_username}</Txt><Txt kind="small" muted>{`${timeAgo(post.created_at)}, ${categoryName(post.category)}`}</Txt></View></View>
+    <Txt kind="heading">{post.title}</Txt>
+    <Txt lines={3} muted>{excerpt(post.content)}</Txt>
+    {images.length > 0 && <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>{images.slice(0, 4).map(url => <Image key={url} accessible={false} source={{ uri: assetUrl(url) }} style={[styles.image, { backgroundColor: palette.groove }]} />)}</ScrollView>}
+    <Facts items={[`${post.likes_count || 0} thích`, `${post.comments_count || 0} bình luận`]} />
+  </Pressable>;
+}
+
+function usePosts(query: string, category: string) {
+  const [state, setState] = useState({ items: [] as ForumPost[], next: '', loading: true, loadingMore: false, error: '' });
+  const generation = useRef(0);
+  const load = useCallback(async (page = '1') => {
+    const first = page === '1', current = first ? ++generation.current : generation.current;
+    setState(previous => ({ ...previous, error: '', ...(first ? { loading: true } : { loadingMore: true }) }));
+    try {
+      const { data, headers } = await api.get<ForumPost[]>('/forum/posts', { params: { comments: 'none', limit: 20, page, q: query.trim() || undefined, category: category || undefined } });
+      if (current !== generation.current) return;
+      setState(previous => ({ items: first ? data : [...previous.items, ...data.filter(post => !previous.items.some(old => old.id === post.id))], next: String(headers['x-next-page'] || ''), loading: false, loadingMore: false, error: '' }));
+    } catch (error) { if (current === generation.current) setState(previous => ({ ...previous, loading: false, loadingMore: false, error: errorMessage(error) })); }
+  }, [query, category]);
+  // Mở lại trang thì tải lại, để số thích và bình luận khớp với bài vừa xem.
+  useFocusEffect(useCallback(() => { const timer = setTimeout(() => void load(), 250); return () => clearTimeout(timer); }, [load]));
+  return { ...state, reload: () => void load(), more: () => { if (state.next && !state.loading && !state.loadingMore) void load(state.next); } };
+}
+
+const styles = StyleSheet.create({
+  header: { minHeight: 60, paddingLeft: 16, paddingRight: 6, flexDirection: 'row', alignItems: 'center' },
+  search: { paddingHorizontal: 16, paddingBottom: 8 },
+  channels: { paddingHorizontal: 16, paddingBottom: 12 },
+  list: { width: '100%', maxWidth: 720, alignSelf: 'center', paddingHorizontal: 16, paddingBottom: 32 },
+  post: { gap: 8, paddingVertical: 16, borderTopWidth: 1 },
+  author: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  image: { width: 132, height: 96, borderRadius: 4 },
+});

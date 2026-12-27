@@ -1,20 +1,39 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
+import { Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import api from '@/services/api/client';
+import { timeAgo } from '../../shared/timeAgo';
+import { SignInPrompt } from '@/components/account/AccountPage';
+import { Empty, List, Notice, Screen, Segmented, TextButton, Txt } from '@/components/ui';
 import { useAuth } from '@/context/AuthContext';
-import { Button, Card, ErrorNotice, Label, Row, Screen, useResource, useTask } from '@/components/common/Screen';
-import RichContent from '@/components/common/RichContent';
-import { usePalette } from '@/components/common/Screen';
-import { plainText } from '@/utils/content';
+import { useResource } from '@/hooks/useResource';
+import { useTask } from '@/hooks/useTask';
+import api from '@/services/api/client';
+import type { Announcement, SystemEvent } from '@/types';
+
+const tabs = [['mine', 'Của tôi'], ['authors', 'Tin tác giả'], ['events', 'Sự kiện']] as const;
 
 export default function UpdatesScreen() {
-  const palette = usePalette();
-  const { refreshUser } = useAuth(); const task = useTask(); const router = useRouter(); const [tab, setTab] = useState('notifications');
-  const r = useResource(async () => { const [user, events, rules, announcements] = await Promise.all([refreshUser(), api.get<any[]>('/events'), api.get<any[]>('/policies'), api.get<any[]>('/announcements')]); return { user, events: events.data, rules: rules.data, announcements: announcements.data }; });
-  return <Screen title="Thông báo & cộng đồng" error={r.error} loading={r.loading} onRefresh={r.reload}><ErrorNotice message={task.error} /><Row>{[['notifications', 'Thông báo'], ['events', 'Sự kiện'], ['announcements', 'Tin tác giả'], ['rules', 'Nội quy']].map(([key, label]) => <Button key={key} title={label} onPress={() => setTab(key)} />)}</Row>
-    {tab === 'notifications' && <><Button title="Đánh dấu tất cả đã đọc" disabled={task.busy} onPress={() => void task.run(async () => { await api.post('/auth/notifications/read-all', {}); await r.reload(); })} />{!r.data?.user?.notifications?.length && <Label muted>Chưa có thông báo.</Label>}{r.data?.user?.notifications?.map(n => <Card key={n.id}><Label>{!n.read ? '● ' : ''}{n.text}</Label><Label muted>{n.date}</Label></Card>)}</>}
-    {tab === 'events' && <>{r.data?.events.length === 0 && <Label muted>Chưa có sự kiện.</Label>}{r.data?.events.map(e => <Card key={e.id}><Label large>{e.title}</Label><Label muted>{e.date}</Label><Label>{e.description}</Label><RichContent html={e.content || ''} color={palette.text} /></Card>)}</>}
-    {tab === 'announcements' && <>{r.data?.announcements.length === 0 && <Label muted>Chưa có tin tác giả.</Label>}{r.data?.announcements.map(a => <Card key={a.id}><Label large>{a.novelTitle}</Label><Label>{a.text}</Label><Label muted>{a.date}</Label><Button title="Mở tác phẩm" onPress={() => router.push(`/novel/${a.novel_id}` as any)} /></Card>)}</>}
-    {tab === 'rules' && r.data?.rules.map(rule => <Card key={rule.id}><Label large>{rule.title}</Label><Label>{plainText(rule.content)}</Label></Card>)}
+  const { user, refreshUser } = useAuth();
+  const router = useRouter();
+  const { busy, error, run } = useTask();
+  const [tab, setTab] = useState<typeof tabs[number][0]>('mine');
+  const resource = useResource(async () => {
+    const [events, announcements] = await Promise.all([api.get<SystemEvent[]>('/events'), api.get<Announcement[]>('/announcements'), user && refreshUser()]);
+    return { events: events.data.filter(event => event.status !== 'draft'), announcements: announcements.data };
+  }, [user?.id]);
+  const notifications = user?.notifications || [];
+  const readAll = () => run(async () => { await api.post('/auth/notifications/read-all', {}); await refreshUser(); });
+  return <Screen title="Thông báo" loading={resource.loading} error={resource.error} onRefresh={() => void resource.reload()}>
+    <Segmented label="Loại thông báo" options={tabs} value={tab} onChange={setTab} />
+    <Notice message={error} />
+    {tab === 'mine' && (!user ? <SignInPrompt icon="bell" title="Cần đăng nhập">Đăng nhập để nhận tin khi truyện đã lưu có chương mới.</SignInPrompt> : <>
+      {notifications.some(item => !item.read) && <TextButton title="Đánh dấu tất cả đã đọc" disabled={busy} onPress={() => void readAll()} />}
+      {notifications.length ? <List>{notifications.map(item => <View key={item.id}><Txt kind={item.read ? 'body' : 'strong'} muted={!!item.read}>{item.text}</Txt><Txt kind="small" muted>{item.read ? item.date : `${item.date}, chưa đọc`}</Txt></View>)}</List>
+        : <Empty icon="bell" title="Chưa có thông báo">Chương mới, lời mời kết bạn và trả lời của bạn sẽ hiện ở đây.</Empty>}
+    </>)}
+    {tab === 'authors' && resource.data && (resource.data.announcements.length ? <List>{resource.data.announcements.map(item => <Pressable key={item.id} accessibilityRole="link" onPress={() => router.push(`/novel/${item.novel_id}`)}>
+      <Txt kind="strong">{item.novelTitle}</Txt><Txt>{item.text}</Txt><Txt kind="small" muted>{timeAgo(item.created_at)}</Txt></Pressable>)}</List> : <Empty icon="pen" title="Chưa có tin nào">Tác giả nhắn gì cho độc giả sẽ hiện ở đây.</Empty>)}
+    {tab === 'events' && resource.data && (resource.data.events.length ? <List>{resource.data.events.map(event => <Pressable key={event.id} accessibilityRole="link" onPress={() => router.push(`/event/${event.id}`)}>
+      <Txt kind="strong">{event.title}</Txt>{!!event.description && <Txt lines={2}>{event.description}</Txt>}<Txt kind="small" muted>{event.date}</Txt></Pressable>)}</List> : <Empty icon="star" title="Chưa có sự kiện">Sự kiện của thư viện sẽ hiện ở đây.</Empty>)}
   </Screen>;
 }

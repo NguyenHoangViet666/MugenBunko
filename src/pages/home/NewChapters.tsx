@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 import { paths } from '../../app/paths';
 import BunkoCover from '../../components/BunkoCover';
 import type { HomeFeed, Novel } from '../../types';
-import { timeAgo } from '../../utils/timeAgo';
+import { timeAgo } from '../../../shared/timeAgo';
 
 export function NewChapters({ chapters, novels }: { chapters: HomeFeed['recent']; novels: Map<number, Novel> }) {
     return <section aria-labelledby="home-new-chapters">

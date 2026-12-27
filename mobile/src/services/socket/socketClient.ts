@@ -1,48 +1,20 @@
-import { io, Socket } from 'socket.io-client';
+import { io, type Socket } from 'socket.io-client';
 import { SERVER_HOST } from '../api/client';
-
-// Cắt phần `/api` ra để lấy base URL cho socket
-const SOCKET_URL = SERVER_HOST;
 
 let socket: Socket | null = null;
 
-export const initializeSocket = (token?: string) => {
+/** Mở kết nối thời gian thực, hoặc trả về kết nối đang có của cùng tài khoản. Bản web xác thực bằng cookie. */
+export function initializeSocket(token?: string): Socket {
   const bearer = token === 'cookie' ? undefined : token;
   if (socket && (socket.auth as { token?: string }).token === bearer) return socket;
-  if (socket) socket.disconnect();
-
-  socket = io(SOCKET_URL, {
-    auth: {
-      token: bearer,
-    },
-    withCredentials: true,
-    transports: ['websocket'],
-    reconnection: true,
-    reconnectionAttempts: 5,
-    reconnectionDelay: 1000,
-  });
-
-  socket.on('connect', () => {
-    console.log('[Socket] Connected to server');
-  });
-
-  socket.on('disconnect', () => {
-    console.log('[Socket] Disconnected from server');
-  });
-
+  socket?.disconnect();
+  socket = io(SERVER_HOST, { auth: { token: bearer }, withCredentials: true, transports: ['websocket'], reconnectionDelayMax: 30_000 });
   return socket;
-};
+}
 
-export const getSocket = () => {
-  if (!socket) {
-    console.warn('[Socket] Socket is not initialized. Call initializeSocket first.');
-  }
-  return socket;
-};
+export const getSocket = () => socket;
 
-export const disconnectSocket = () => {
-  if (socket) {
-    socket.disconnect();
-    socket = null;
-  }
-};
+export function disconnectSocket() {
+  socket?.disconnect();
+  socket = null;
+}
