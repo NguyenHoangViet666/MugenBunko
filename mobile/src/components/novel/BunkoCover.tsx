@@ -11,7 +11,7 @@ const PAPER_INK = '#4a4238';
 const titleSize = { s: 0.13, m: 0.11, l: 0.096, xl: 0.086 };
 
 /** Ảnh bìa tác giả tải lên, hoặc bìa bunko sinh từ thể loại và tên truyện. Mọi cỡ chữ tính theo bề rộng. */
-export function BunkoCover({ novel, width, decorative = true }: { novel: CoverNovel; width: number; decorative?: boolean }) {
+export function BunkoCover({ novel, width, decorative = true, hideSeal = false }: { novel: CoverNovel; width: number; decorative?: boolean; hideSeal?: boolean }) {
   const [failed, setFailed] = useState('');
   const size = { width, height: Math.round(width * COVER_RATIO) };
   const access = decorative ? { 'aria-hidden': true, importantForAccessibility: 'no-hide-descendants' as const } : { accessible: true, accessibilityRole: 'image' as const, accessibilityLabel: `Bìa truyện ${novel.title}` };
@@ -29,7 +29,7 @@ export function BunkoCover({ novel, width, decorative = true }: { novel: CoverNo
     <View style={{ flex: 1, paddingTop: width * 0.07, paddingLeft: width * 0.12, paddingRight: width * 0.08 }}>
       {width >= 72 && <View style={styles.head}>
         <Text numberOfLines={1} allowFontScaling={false} style={[styles.label, text(0.06, 1.4)]}>{full ? art.label : ''}</Text>
-        <Seal kanji={art.kanji} size={seal} />
+        <View style={{ opacity: hideSeal ? 0 : 1 }}><Seal kanji={art.kanji} size={seal} /></View>
       </View>}
       {width >= 72 ? <Text numberOfLines={5} allowFontScaling={false} style={[text(titleSize[art.lengthClass], 1.28), { fontFamily: fonts.serifBold, marginTop: width * 0.04 }]}>{novel.title}</Text>
         : <View style={styles.middle}><Seal kanji={art.kanji} size={seal} /></View>}

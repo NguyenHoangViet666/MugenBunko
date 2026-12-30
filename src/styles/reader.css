@@ -18,6 +18,11 @@
     scrollbar-gutter: stable;
 }
 
+/* Phần chừa cho thanh cuộn lấy màu nền của body. */
+body:has(.reader-page) {
+    background: var(--reader-bg);
+}
+
 .app-content-container.reader-content-container {
     padding: 0;
 }

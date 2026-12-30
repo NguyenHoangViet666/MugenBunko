@@ -41,7 +41,7 @@ export default function PostScreen() {
     {postImages(data).map(url => <PostImage key={url} url={url} />)}
     <Notice message={error} />
     <Actions>
-      <Button icon="heart" title={`${data.is_liked ? 'Đã thích' : 'Thích'} (${data.likes_count || 0})`} label={data.is_liked ? 'Bỏ thích' : 'Thích'} disabled={busy} onPress={() => void like()} />
+      <Button icon="heart" filled={!!data.is_liked} title={`${data.is_liked ? 'Đã thích' : 'Thích'} (${data.likes_count || 0})`} label={data.is_liked ? 'Bỏ thích' : 'Thích'} disabled={busy} onPress={() => void like()} />
       {hasRole('admin') && <Button icon="lock" title={data.restrictComments ? 'Mở bình luận' : 'Khóa bình luận'} disabled={busy} onPress={() => void restrict()} />}
       {(data.author_id === user?.id || hasRole('admin')) && <Button kind="danger" icon="trash" title="Xóa bài" disabled={busy} onPress={() => confirmAction('Xóa bài viết này?', 'Xóa', () => void remove(), 'Bình luận trong bài cũng mất theo.')} />}
     </Actions>

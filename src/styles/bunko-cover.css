@@ -100,6 +100,7 @@
 .bunko-title {
     margin-top: 9cqi;
     margin-bottom: auto;
+    padding-bottom: .2em; /* chừa chỗ cho chân chữ g, p, ọ ở dòng cuối */
     font-size: 9cqi;
     font-weight: 600;
     line-height: 1.22;
@@ -209,7 +210,6 @@
 }
 
 .collection-art-shelf .bunko-cover:nth-child(2) { width: 78px; }
-.collection-art:has(.collection-art-shelf) > span { top: 10px; bottom: auto; }
 .collection-select-button:hover .collection-art-shelf .bunko-cover { transform: translateY(-4px); }
 
 @media (prefers-reduced-motion: reduce) {

@@ -28,7 +28,8 @@ export function NovelTile({ novel, width }: { novel: Novel; width: number }) {
   const stars = averageStars(novel);
   return <View style={{ width }}>
     <Pressable accessibilityRole="link" accessibilityLabel={`${novel.title}, tác giả ${authorName(novel)}`} onPress={() => router.push(`/novel/${novel.id}`)} style={({ pressed }) => ({ opacity: pressed ? 0.75 : 1 })}>
-      <BunkoCover novel={novel} width={width} />
+      {/* Nút lưu nằm đúng chỗ ấn kanji. */}
+      <BunkoCover novel={novel} width={width} hideSeal />
       <Txt kind="strong" lines={2} style={styles.title}>{novel.title}</Txt>
       <Txt kind="small" muted lines={1}>{authorName(novel)}</Txt>
       <View style={styles.meta}>{stars && <Stars value={stars} />}<Txt kind="small" muted>{readCount(novel)}</Txt></View>

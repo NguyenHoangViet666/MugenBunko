@@ -14,9 +14,12 @@
 .novel-save { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; flex-shrink: 0; border: 1px solid var(--border-color); border-radius: 50%; background: var(--bg-card); color: var(--text-main); }
 .novel-save:hover, .novel-save.is-saved { color: var(--sakura-pink); }
 .novel-card-cover .novel-save { position: absolute; top: 8px; right: 8px; border-color: transparent; box-shadow: var(--shadow-sm); }
+/* Nút lưu nằm đúng chỗ ấn kanji: nút hiện thì ấn nhường chỗ. */
+.novel-card-cover:has(.novel-save) .bunko-seal { visibility: hidden; }
 @media (hover: hover) {
     .novel-card-cover .novel-save:not(.is-saved) { opacity: 0; transition: opacity .15s ease; }
     .novel-card:is(:hover, :focus-within) .novel-save { opacity: 1; }
+    .novel-card:not(:hover, :focus-within) .novel-card-cover:not(:has(.is-saved)) .bunko-seal { visibility: visible; }
 }
 
 .novel-list { display: flex; flex-direction: column; }

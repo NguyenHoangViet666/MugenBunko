@@ -3,14 +3,14 @@
 .library-hero > div { max-width: 65ch; }
 .collection-hero-cover { display: block; width: 116px; aspect-ratio: 1 / 1.41; border-radius: var(--radius-book); box-shadow: var(--shadow-book); object-fit: cover; }
 
-.collection-shelves { margin-bottom: 56px; }
+.collection-shelves { margin-block: 56px; }
 .collection-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
 .collection-tile { overflow: hidden; border: 1px solid var(--border-color); border-radius: var(--radius-card); background: var(--bg-card); }
 .collection-tile.selected { border-color: var(--sakura-pink); box-shadow: 0 0 0 1px var(--sakura-pink); }
 .collection-select-button { display: block; width: 100%; border: 0; background: none; color: inherit; text-align: left; }
 .collection-art { position: relative; display: flex; align-items: center; justify-content: center; height: 148px; overflow: hidden; background: var(--sidebar-bg); color: var(--text-muted); }
 .collection-art > img { width: 100%; height: 100%; object-fit: cover; object-position: center 32%; }
-.collection-art > span:last-child { position: absolute; left: 12px; bottom: 12px; padding: 3px 8px; border-radius: var(--radius-chip); background: var(--bg-card); color: var(--text-main); font-size: var(--fs-xs); }
+.collection-art > span:last-child { position: absolute; left: 12px; top: 10px; padding: 3px 8px; border-radius: var(--radius-chip); background: var(--bg-card); color: var(--text-main); font-size: var(--fs-xs); }
 .collection-tile-text { padding: 16px 16px 8px; }
 .collection-tile-text h3 { margin-bottom: 4px; font-size: var(--fs-md); overflow-wrap: anywhere; }
 .collection-select-button:hover h3 { color: var(--sakura-pink); }

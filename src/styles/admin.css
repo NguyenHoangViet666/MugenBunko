@@ -286,6 +286,9 @@
     flex-shrink: 0;
     color: var(--text-muted);
 }
+.admin-recent-list {
+    margin-bottom: 34px;
+}
 .admin-recent-list > button {
     display: flex;
     align-items: center;
